@@ -149,7 +149,7 @@ Rules that never change:
    - `type: "project"` / `"case-study"` → real screenshot(s) (see §4) — the page shows your capture, labeled «تصویر واقعی از اجرای این پروژه».
    - `type: "concept"` → pick a mock layout (`"form"` = lead-capture page, `"course"` = course/info page) + a short `scenario` (read aloud by screen readers as the mock's description).
    - **Do not skip this step** — an unregistered id silently falls back to a concept mock, which would mislabel a real project.
-5. **Set `featured: true`** for at most one entry — it opens the `/work` list in the large 7/5 row and appears on the homepage proof section. Homepage proof = featured entries only.
+5. **Optional: set `featured: true`** for at most one entry — it opens the `/work` list in the large 7/5 row. The homepage proof pair is an explicit editorial choice in `src/pages/index.astro` (`HOMEPAGE_PROOF`), not derived from `featured`.
 6. **Update `public/sitemap.xml`** — add the new `/work/<slug>` URL (the SEO contract test fails if a built page is missing from the sitemap, or the sitemap lists an unbuilt page).
 7. **Verify** — see §5.
 
@@ -313,7 +313,7 @@ npm run build          # builds the new /work/<slug> page
 bash scripts/verify.sh # canonical full gate
 ```
 
-Then look at `/work`, `/work/<slug>`, and the homepage proof section in the browser (desktop + mobile, both themes) — the tag, outcome marker, preview, and detail-page rail should all match the entry's type. If the entry is `featured`, check the homepage too.
+Then look at `/work`, `/work/<slug>`, and — if you changed `HOMEPAGE_PROOF` — the homepage proof section in the browser (desktop + mobile, both themes) — the tag, outcome marker, preview, and detail-page rail should all match the entry's type.
 
 ---
 

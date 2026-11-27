@@ -62,16 +62,14 @@ import {
 
 /**
  * The two homepage proof entries are an editorial choice, not a sort
- * order: the study center (the deep build on the source portfolio) plus
- * one service-business project in a priority segment. A slug that is not
- * published falls back to the newest published entry, so the section
- * can never render empty.
+ * order: the two newest language-learning builds lead the proof section.
+ * A slug that is not published falls back to the newest published entry,
+ * so the section can never render empty.
  */
 const published = publishedWork(await getCollection("work"));
-/* The homepage proof pair leads with the study center — the deep build on
-   the source portfolio — plus the newest client project as fallback. Edit
+/* The homepage proof pair leads with Kidotalks, then Fast English. Edit
    this array to change which two lead the proof section. */
-const HOMEPAGE_PROOF = ["study", "php-ielts-house"];
+const HOMEPAGE_PROOF = ["kidotalks", "fastenglish-podcast"];
 const proofEntries = HOMEPAGE_PROOF.map((id) => published.find((e) => e.id === id)).filter(
   (entry): entry is NonNullable<typeof entry> => Boolean(entry),
 );
