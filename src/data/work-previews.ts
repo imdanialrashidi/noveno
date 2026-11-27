@@ -82,6 +82,24 @@ export function previewFor(id: string): WorkPreview {
     };
   }
 
+  if (id === "kidotalks") {
+    return {
+      type: "image",
+      src: imageUrl("work/kidotalks-hero.webp"),
+      srcset: webpSrcset("kidotalks-hero"),
+      alt: "اسکرین‌شات صفحه‌ی اصلی Kidotalks — عنوان «یک ویدیو، یک تمرین، یک کلمه‌ی تازه» کنار نمای واقعی درس و دکمه‌ی ساخت حساب",
+    };
+  }
+
+  if (id === "fastenglish-podcast") {
+    return {
+      type: "image",
+      src: imageUrl("work/fastenglish-podcast-hero.webp"),
+      srcset: webpSrcset("fastenglish-podcast-hero"),
+      alt: "اسکرین‌شات صفحه‌ی اصلی Fast English — عنوان «تنها پادکست استاندارد یادگیری زبان انگلیسی» و آمار کاربران روی پس‌زمینه‌ی تیره",
+    };
+  }
+
   const isClinic = id === "clinic-acquisition-concept";
   return {
     type: "concept",
