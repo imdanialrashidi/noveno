@@ -1,6 +1,6 @@
 ---
 import "../styles/global.css";
-import { GOOGLE_SITE_VERIFICATION, CONTACT } from "../data/site";
+import { GOOGLE_SITE_VERIFICATION, BING_SITE_VERIFICATION, CONTACT } from "../data/site";
 
 interface Props {
   title: string;
@@ -63,9 +63,11 @@ const websiteJsonLd = JSON.stringify({
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
-    <!-- Search Console ownership verification. Public identifier, not a
-         secret (src/data/site.ts) — Google reads it from the homepage. -->
+    <!-- Search engine ownership verification. Public identifiers, not
+         secrets (src/data/site.ts) — each crawler reads its tag from the
+         homepage; rendering on every route guarantees the homepage has it. -->
     <meta name="google-site-verification" content={GOOGLE_SITE_VERIFICATION} />
+    <meta name="msvalidate.01" content={BING_SITE_VERIFICATION} />
 
     <!-- Open Graph + Twitter metadata -->
     <meta property="og:type" content={ogType} />

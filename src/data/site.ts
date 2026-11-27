@@ -37,7 +37,7 @@ export const PRIMARY_CTA_LABEL = "درخواست بررسی مسیر جذب";
 export const SECONDARY_CTA_LABEL = "دیدن نمونه‌کارها";
 
 /* ------------------------------------------------------------------ */
-/* Search Console verification                                         */
+/* Search engine ownership verification                                */
 /* ------------------------------------------------------------------ */
 
 /**
@@ -55,6 +55,18 @@ export const SECONDARY_CTA_LABEL = "دیدن نمونه‌کارها";
  * verification → HTML tags, replace this value, then re-verify.
  */
 export const GOOGLE_SITE_VERIFICATION = "2iOJHcK1PglZdQc_FBOOZRu55LmikB_HLm0BUjACqWw";
+
+/**
+ * Bing Webmaster Tools verification token (`msvalidate.01`).
+ *
+ * Same contract as the Google token above: a public identifier, not a
+ * secret. Bing reads it from the homepage `<head>`; `BaseLayout` renders
+ * it on every route so the homepage is covered.
+ *
+ * To rotate: issue a new token in Bing Webmaster Tools → Sites → Verify
+ * ownership → HTML meta tag, replace this value, then re-verify.
+ */
+export const BING_SITE_VERIFICATION = "08FE4B30F915F3371AE65E18279D5F6A";
 
 /* ------------------------------------------------------------------ */
 /* Contact facts (Spec §64.1 — redundancy is a requirement)            */
