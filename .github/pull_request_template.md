@@ -5,9 +5,9 @@
 
 ## Acceptance evidence
 
-| Criterion | PASS / FAIL / UNPROVEN / BLOCKED | Exact evidence |
-| --------- | -------------------------------- | -------------- |
-|           |                                  |                |
+| Criterion | passed / failed / blocked / unproven / unexecuted | Exact evidence |
+| --------- | ------------------------------------------------- | -------------- |
+|           |                                                   |                |
 
 ## Verification
 

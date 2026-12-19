@@ -8,7 +8,7 @@
  *   journey start, falling back to a local capture — independent of analytics delivery.
  */
 
-import { labelOf, labelsOf } from "../../data/lead-contract.ts";
+import { labelOf } from "../../data/lead-contract.ts";
 import { ATTRIBUTION_BOUNDS } from "../../data/telemetry-contract.ts";
 import { readAttribution, type Attribution } from "../analytics.ts";
 
@@ -162,7 +162,8 @@ export function fillSummary(draft: Draft | null): void {
     if (has) textEl.textContent = value;
   };
   set("industry", labelOf("industry", String(values.industry ?? "")));
-  set("channels", labelsOf("channels", values.acquisition_channels));
-  set("problem", labelOf("problems", String(values.primary_problem ?? "")));
   set("need", labelOf("needs", String(values.requested_service ?? "")));
+  set("scope", labelOf("scope", String(values.project_scope ?? "")));
+  set("budget", labelOf("budgetRanges", String(values.budget_range ?? "")));
+  set("timeline", labelOf("timeline", String(values.timeline ?? "")));
 }

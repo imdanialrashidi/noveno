@@ -1,12 +1,76 @@
 # Quality Contract
 
-Evaluator-facing quality bar for meaningful changes. Keep project-specific after the first real feature; do not turn it into a generic checklist dump.
+Evaluator-facing quality bar for meaningful changes. Keep it project-specific; a stale or generic checklist is not evidence.
+
+Quality means the change does what was agreed, under the conditions that matter, and the evidence is inspectable. Confidence, effort, or a clean-looking diff is not evidence.
 
 ## Release rule
 
 A change is not complete because the code compiles or the happy-path check passes. Every accepted behavior must be implemented rather than stubbed, exercised at the appropriate layer (real run, not opinion), and supported by evidence.
 
-A required criterion that is unproven is **not passed**.
+A required criterion that is unproven is **not passed**. Check status (`passed`, `failed`, `blocked`, `unproven`, `unexecuted`) and verdict (`pass`, `fail`, `incomplete` for verify; `ready`, `changes required`, `blocked` for review and production) are distinct. The final report must not collapse them into "done".
+
+## Acceptance criteria
+
+Acceptance criteria are part of the change, not an optional introduction. They must be:
+
+- **Observable** — stated as an outcome someone can verify, not as an implementation task.
+- **Testable** — mapped to a check or a clearly described manual/runtime observation.
+- **Bounded** — specific enough to exclude unrelated work.
+- **Failure-aware** — include the denied, invalid, empty, cancelled, or rollback case when those paths matter.
+
+For a small fix, one sentence of expected behavior is enough. For a normal feature, use a short list. For a complex or high-risk change, include constraints and negative paths. Planning effort scales with risk; acceptance criteria do not disappear.
+
+## Evidence standard
+
+Every completed check records:
+
+- the exact command or operation;
+- the working directory;
+- the exit code;
+- the output that supports the conclusion, trimmed to what is relevant.
+
+For a runtime or manual check, record what was started, what was observed, and what could not be observed. "Looks correct" is not evidence.
+
+### Result categories
+
+| Status         | Meaning                                                                                             |
+| -------------- | --------------------------------------------------------------------------------------------------- |
+| **passed**     | The check executed and succeeded.                                                                   |
+| **failed**     | The check executed and failed.                                                                      |
+| **blocked**    | A missing tool, service, credential, platform, or permission prevented execution. Name the blocker. |
+| **unproven**   | A claim rests on inspection or reasoning rather than execution.                                     |
+| **unexecuted** | A check was available or planned but did not run, was skipped, or was cancelled.                    |
+
+A skipped test is unexecuted, not passed. A test suite that was never discovered is not a pass. A failure in an unrelated check is still a failure to report until it is shown to be pre-existing and irrelevant.
+
+### Verification selection
+
+Use the project's actual commands. Read its `AGENTS.md`, README, contributor guide, CI workflow, task runner, and manifests. Do not impose a language, package manager, or test layout.
+
+Select checks by the changed surface and the risk:
+
+- changed local behavior → focused unit or integration test;
+- changed interface or schema → contract or compatibility test;
+- changed data path → migration, rollback, and integrity checks;
+- changed security boundary → denial, authorization, and secret-handling checks;
+- changed build or release path → build and packaging checks;
+- UI or runtime behavior → start the application and observe it, when the project supports that.
+
+Broad suites are useful after focused checks pass, but a broad green run does not excuse an untested acceptance criterion.
+
+### Reusing evidence
+
+An earlier result can satisfy a check when its scope, inputs, environment and candidate still match and the project permits reuse. Cite the original observation. The same commit can have a different local diff, test filter, fixture, dependency set or recovery snapshot. Reassess the affected evidence after each change. Retain the original failure history and honor mandatory fresh runs. The [verify procedure](../.dsh/skills/verify/SKILL.md#reconcile-earlier-results) covers the decision for each check.
+
+### Missing prerequisites
+
+When a required tool or service is absent:
+
+1. Report the check as **blocked**, with the missing prerequisite.
+2. Do not install a new toolchain or dependency into the project just to make a check appear to run, unless the user asked for that change.
+3. If the project defines a supported container or bootstrap path, use it only when it does not modify unrelated configuration.
+4. Continue with the checks that can run and state what remains unverified.
 
 ## Functional completeness
 
@@ -28,34 +92,127 @@ For accepted scope:
 - A new regression test should demonstrably fail on pre-fix behavior (or a safe focused mutation) when practical, then pass after the fix.
 - Generated checks must build, pass reliably, add a distinct behavioral signal, and isolate relevant state; line coverage alone is not acceptance evidence.
 
-`/test-design` owns the Test Value Gate — apply it before adding or materially changing tests. `No new test` is acceptable for behavior-neutral changes or behavior the suite already proves.
+## Test quality
+
+A worthwhile test detects a realistic incorrect behavior. It is not valuable because it increases a coverage number, mirrors the implementation, or repeats an assertion already covered at another layer.
+
+- Prefer observable outcomes over private internals.
+- Include boundary and negative cases for changed contracts.
+- Mock only external, slow, nondeterministic, or unsafe dependencies, and verify the interaction that matters.
+- Keep tests deterministic and isolated; control time, ordering, randomness, and shared state.
+- Do not weaken an assertion, skip a test, widen an ignore rule, or delete coverage to obtain a green result.
+- A test that cannot fail against a plausible wrong implementation is not evidence.
+
+`/test-design` owns the detailed Test Value Gate — apply it before adding or materially changing tests. `No new test` is acceptable for behavior-neutral changes or behavior the suite already proves. Coverage, assertion count, and test count are diagnostic signals, not acceptance goals.
 
 ## Security and data integrity
 
-For trust-boundary changes, apply the focused risk review below.
+For trust-boundary changes, apply a focused risk review.
 
 At minimum:
 
-- authorization and ownership are enforced server-side;
+- authorization and ownership are enforced server-side where a server boundary exists;
 - client-provided roles, prices, payment/subscription states, ownership, and permissions are never authoritative;
 - secrets and sensitive data do not enter source, logs, screenshots, fixtures, prompts, or public artifacts;
 - money/callback/state-transition operations are verified, idempotent, replay-aware, and auditable where applicable;
 - schema/data changes have compatibility, rollback/recovery, and failure-path reasoning.
 
+## Review policy
+
+This repository consolidates review policy here. Review exists to catch defects before they ship and to create shared understanding. Most defects should be caught before human review, findings should be filtered for noise, review effort scales with risk, and re-review is bounded. This adaptation does not claim the results of the source team.
+
+### When review is required
+
+| Change               | Review                                                                                                         |
+| -------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Small, low risk      | Self-review of the diff.                                                                                       |
+| Normal feature       | Self-review plus targeted review of the changed behavior.                                                      |
+| Complex change       | Review after the integrated change, with checks per stage.                                                     |
+| High risk            | Security-focused review, independent review when available, and validation of blocker or major findings.       |
+| Existing change      | Review the actual diff and context without editing during the review phase.                                    |
+| Production readiness | Apply the release/hardening gates and independent review required by the change and the project release owner. |
+
+High-risk categories include authentication and authorization, secrets, payments or lead delivery, personal data, migrations or deletion, public API or schema changes, concurrency, dependency/runtime upgrades, CI and release automation, installers, workflow policy, and sandbox or approval behavior.
+
+An independent reviewer is valuable when it has fresh context and the actual diff. A second agent that shares the author's assumptions and history is not independent review.
+
 ### Focused risk review
 
 Review only the accepted scope and actual diff. Trace changed trust boundaries, input-to-sink data flows, state transitions, public contracts, dependencies, and operational behavior; check the actual controls and checks before reporting a finding.
 
-Check only relevant failure paths: authorization/tenant isolation, injection and unsafe files/URLs, credential/session handling, payment/replay/idempotency, races and partial writes, timeout/cancellation/recovery, unbounded work, inaccessible/error states, dependency/CI mismatch, migration rollback. For High-risk scopes prefer `/review` with a fresh-context `subagent` when available; otherwise perform a direct evidence-focused pass and record independent review as unexecuted.
+Check only relevant failure paths: authorization/tenant isolation, injection and unsafe files/URLs, credential/session handling, payment/replay/idempotency, races and partial writes, timeout/cancellation/recovery, unbounded work, inaccessible/error states, dependency/CI mismatch, migration rollback.
 
-For each evidence-backed finding give severity, exact `file:line` or symbol, a concrete failure/attack scenario, the impact if triggered, why the current control is insufficient, whether it is a regression introduced by this diff or `Pre-existing`, the smallest safe fix, and a proof check. Suppress speculative findings (no concrete scenario), duplicates, and purely stylistic findings. Prefer a few actionable findings over speculative checklist output.
+### Finding admissibility
 
-- **BLOCKER:** exploitable security, data loss/corruption, money/access violation, migration/deployment breakage, or a broken critical flow.
-- **MAJOR:** likely user-visible correctness/reliability failure or substantial security/performance regression.
-- **MINOR:** bounded defect or maintenance risk.
-- **NIT:** optional clarity/style improvement; never a release blocker.
+A finding must include:
 
-Return the acceptance evidence and one verdict: `PASS`, `PASS WITH FIXES`, or `BLOCK`. `PASS` requires proven required criteria and no unresolved BLOCKER/MAJOR. Use `/review` for the complete review procedure.
+- a precise file and line or tight range;
+- a concrete trigger, not a hypothetical;
+- the resulting impact and who experiences it;
+- a severity;
+- the smallest actionable fix;
+- evidence, such as a code path, test, or reproduction;
+- whether the problem is pre-existing.
+
+Severity:
+
+- **blocker** — security flaw, data loss or corruption, broken core behavior, or an unrecoverable contract violation.
+- **major** — a likely user-visible regression or a contract violation that should be fixed before merge.
+- **minor** — a real defect with limited impact; may be deferred with an explicit decision.
+
+Style, naming, formatting, diagnostic wording, and cleanup are out of scope unless an explicit repository rule makes them a contract or the issue causes a material failure. Report a finding only when a concrete failure scenario exists. "This might be a problem" and "consider improving" are not findings.
+
+### Noise control
+
+A review that reports many non-defects is not a better review. Noise is especially expensive when the author is an agent, because a weak finding creates another fix-and-review round.
+
+- Deduplicate findings with one cause. Report the cause once and list the affected locations.
+- Do not repeat a fixed finding or a finding already raised in the current cycle.
+- Require a failing scenario. "Could be cleaner" is not a defect.
+- Prefer one substantiated blocker over a list of speculative concerns.
+- Report clean results plainly when the change is clean.
+- When a finding class recurs, fix the source: the owning document, a test, or a lint rule. Do not add the same comment every time.
+
+### Independence and validation
+
+Use DSH's native subagents for independent work when they are available:
+
+1. **Generation** — a fresh-context child reads the diff and surrounding code and returns findings in the required schema. It must not edit.
+2. **Validation** — for high-risk changes or uncertain blocker/major findings, a separate fresh child, or a disciplined second read, attempts to falsify each finding against the code.
+
+The validator answers whether the trigger is real, whether the line is correct, and whether the fix would address the cause. Validation is scoped to the findings; it is not a full second review. Record which findings were validated.
+
+If subagents are unavailable, perform self-review, state that independent review was unexecuted, and do not imply that it happened.
+
+### Convergence and finding lifecycle
+
+Agent authors and agent reviewers can otherwise keep each other busy indefinitely.
+
+- A review-only request ends with the report. Within an authorized implementation or hardening task, repair in-scope findings in `build` and rerun affected checks.
+- Re-review only the new diff and its immediate context after fixes.
+- Start with a maximum of **two repair rounds**. If findings remain unresolved after two rounds, stop and reassess with the user: narrow the scope, change the approach, or accept the risk explicitly.
+- Do not reopen a resolved finding unless the fix introduced a new, demonstrated problem.
+- Do not expand a review into unrelated pre-existing code. Report adjacent pre-existing risks separately and do not let them block the change unless the change makes them exploitable or materially worse.
+
+Finding lifecycle: **reported** → **validated** → **fixed** → **verified** → **re-reviewed** (only when the fix could change behavior outside the original finding) → **closed or accepted** (accepted only with an owner and reason).
+
+### Prohibited review shortcuts
+
+Never:
+
+- weaken, skip, delete, or rewrite a test to make a finding disappear;
+- suppress a finding, broaden an ignore rule, or narrow the review scope without the user's explicit decision;
+- approve a change with an unresolved blocker and call the approval implicit;
+- let an automated reviewer approve on behalf of a human where the project requires human approval;
+- claim an independent review that did not occur.
+
+Accepted risk belongs to the user or owner, with the reason recorded. Silence or an expired review round is not acceptance.
+
+### Review output
+
+The reviewer reports scope, evidence reviewed, findings by severity, independent-review status, validation status, residual risks, and a verdict: `ready`, `changes required`, or `blocked`. Findings must be actionable without reading a transcript.
+
+A failed requirement or open blocker/major defect yields **changes required**. With no demonstrated failure, missing mandatory verification or a pending required review yields **blocked**. Use **ready** when the agreed scope is verified and remaining risks have a recorded disposition. Identify the actual reviewer, the snapshot reviewed and any outstanding human release approval. Readiness does not execute a release.
 
 ## User-facing quality
 
@@ -103,16 +260,39 @@ Prefer stronger evidence when practical:
 
 A reviewer or subagent opinion alone is not proof. Never report a test or check as passed unless its command was executed and its result was observed.
 
+## Roles
+
+- The **writer** implements the change, runs focused checks, inspects the diff, and fixes findings.
+- The **verifier** discovers and executes checks, records evidence, and does not modify source while verifying.
+- The **reviewer** finds defects and validates claims; the reviewer does not edit during the review phase.
+- The **user or owner** decides product direction and explicitly accepts residual risk. A workflow cannot accept risk on the user's behalf.
+
 ## Evaluator rubric
 
 Judge the accepted contract, not adjacent scope. For each criterion return one of:
 
-- **PASS** — implementation and evidence satisfy the criterion;
-- **FAIL** — evidence demonstrates incorrect/incomplete behavior;
-- **UNPROVEN** — implementation may exist but adequate evidence is missing;
-- **BLOCKED** — a genuine prerequisite prevents verification.
+- **passed** — implementation and evidence satisfy the criterion;
+- **failed** — evidence demonstrates incorrect/incomplete behavior;
+- **blocked** — a genuine prerequisite prevents verification;
+- **unproven** — implementation may exist but adequate evidence is missing;
+- **unexecuted** — a planned or available check did not run.
 
-The overall task cannot be called complete while a required criterion is `FAIL` or `UNPROVEN`, or while a required independent review has an unresolved BLOCKER/MAJOR finding.
+The overall task cannot be called complete while a required criterion is `failed`, `blocked`, `unproven`, or `unexecuted`, or while a required independent review has an unresolved blocker/major finding. Verification returns `pass`, `fail`, or `incomplete`; review and production return `ready`, `changes required`, or `blocked`.
+
+## Release handoff for this project
+
+Fill this only for a deliverable with deployment or distribution consequences. Link the existing CI run, PR, runbook, or setup record, and keep sensitive values out of the record.
+
+| Decision or observation            | Project evidence                                                                                                    |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Reviewed revision and deliverable  | `<commit plus any local changes, build identifier or artifact digest>`                                              |
+| Required human approval and checks | `<owner, protected branch or environment, trusted CI run and status>`                                               |
+| Dependency or build changes        | `<approved registry, locked inputs, scan disposition, SBOM or signed provenance verification when required>`        |
+| Compatibility and rollout          | `<affected consumers, order, first cohort, configuration or migration steps>`                                       |
+| Detect and recover                 | `<signal, observation window, stop threshold, operator, rollback or forward-repair procedure and rehearsal result>` |
+| Residual risk                      | `<decision owner, mitigation, follow-up date or trigger>`                                                           |
+
+A local build, an independent technical review, owner approval, and an observed production rollout are separate pieces of evidence. Use `docs/ops/runbook.md` for operation and recovery and `docs/ops/setup-checklist.md` for founder provisioning; follow `docs/GIT_POLICY.md` for the scoped PR handoff.
 
 ## Project-specific quality invariants — Noveno website
 
@@ -134,7 +314,7 @@ Canonical commands:
 - Project doc/branding/contract checks: `bash scripts/project-verify.sh` (fast, static).
 - Affected/feature lanes: `/verify` (exact new test first, then nearest existing tests by code reference; unmatched files use the feature lane or the full gate).
 - Contract tests: `node --test tests/*.test.mjs` (project suite; structural tests assert a fresh `dist/` — run the full gate, not bare `npm test`, on a clean checkout).
-- Workflow runtime: DSH, with project skills in `.dsh/skills/`; no workflow plugin, command pack, or extra package. Project instructions live in `AGENTS.md`; the execution model is `docs/WORKFLOW.md`.
+- Workflow runtime: DSH, with project skills in `.dsh/skills/`; no workflow plugin, command pack, or extra package. Project instructions live in `AGENTS.md`; the execution model is `docs/WORKFLOW.md`; the workflow adapts `dsh-workflow` v0.4.
 - Browser QA: the runtime's browser capability when available; accessibility snapshots and DOM/console/network evidence first, screenshots under `.artifacts/` as reproducible artifacts. Deterministic browser tests stay separate from interactive exploration.
 
 Do not invent quality targets that the product or repository has not accepted.

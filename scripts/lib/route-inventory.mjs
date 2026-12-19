@@ -32,7 +32,7 @@ const ROUTE_META = {
 const UNLISTED = new Set(["/404", "/audit/thank-you"]);
 
 /** Fixed lastmod for static pages (the product-led pass date). */
-export const STATIC_LASTMOD = "2026-10-01";
+export const STATIC_LASTMOD = "2026-12-20";
 
 /**
  * Derive the static route table from the pages directory. A top-level

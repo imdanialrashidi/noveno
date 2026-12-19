@@ -35,17 +35,17 @@ Updated: YYYY-MM-DD
 - Command/tool — result
 - Browser/API/measurement evidence
 
-## Next actions
-1. Smallest next discriminating or implementation action
-2. ...
+## Candidate and repair rounds
+- Current candidate revision per repository, staged/unstaged/new paths and local changes
+- Last proven outcome and evidence, including inputs, fixture or configuration version, and environment
+- Review findings, repair rounds used, and pending approvals
 
 ## Risks / blockers
 
-## Handoff
-- What changed
-- What remains
+## Resume here
+- Current failure or blocker — reproduction, risk, owner and recovery path
+- Next safe step — what to recheck first in the live tree, expected result and next action
 - What must not be overwritten
-- First action for a fresh session
 ```
 
 Rules:
@@ -54,5 +54,6 @@ Rules:
 - Record outcomes and pointers to evidence instead.
 - Do not mark acceptance complete without proof.
 - Preserve unresolved hypotheses as hypotheses, not facts.
+- On resume, read the current request and this plan first, then compare the live tree, instructions, contracts, fixtures and configuration before relying on an earlier observation. Re-run a focused check through the last proven path.
 - Update the plan before a deliberate session handoff or context reset.
 - The working tree and actual tests remain authoritative if the plan becomes stale.

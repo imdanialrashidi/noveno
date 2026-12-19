@@ -23,7 +23,7 @@ Preserve unrelated work and keep one primary writer. Do not add dependencies wit
 
 ## Workflow-policy changes
 
-Workflow maintenance is allowed in the default autonomous mode. Keep it explicitly scoped, update `AGENTS.md`, `docs/WORKFLOW.md`, `docs/HARNESS.md`, the affected `.dsh/skills/` files, and the drift checks together, then rely on the tested diff/CI evidence rather than a startup flag.
+Workflow maintenance is allowed in the default autonomous mode. The project adapts [dsh-workflow](https://github.com/imdanialrashidi/dsh-workflow) v0.4. Keep changes explicitly scoped, update `AGENTS.md`, `docs/WORKFLOW.md`, `docs/HARNESS.md`, `docs/QUALITY.md`, the affected `.dsh/skills/` files, and the drift checks together, then rely on the tested diff/CI evidence rather than a startup flag.
 
 Run:
 

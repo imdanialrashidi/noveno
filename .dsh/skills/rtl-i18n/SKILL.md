@@ -31,7 +31,7 @@ already use one.
 ## Evidence contract
 
 Report locale, direction, route/state/viewport, exact observation, and
-`PASS`, `FAIL`, `UNPROVEN`, or `BLOCKED`. A screenshot may support composition,
+`passed`, `failed`, `blocked`, `unproven`, or `unexecuted`. A screenshot may support composition,
 but DOM semantics, keyboard behavior, and computed direction need direct
 evidence. If a locale fixture or browser cannot run, preserve the limitation
 and do not infer coverage from an English/LTR pass.

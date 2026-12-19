@@ -18,6 +18,7 @@ interface Props {
   inputmode?: "tel" | "email" | "url" | "text";
   maxlength?: number;
   dir?: "ltr";
+  multiline?: boolean;
 }
 
 const {
@@ -32,6 +33,7 @@ const {
   inputmode,
   maxlength,
   dir,
+  multiline = false,
 } = Astro.props;
 const errorId = `${id}-error`;
 ---
@@ -41,20 +43,37 @@ const errorId = `${id}-error`;
     {label}
     {optional && <span class="font-normal text-text-faint"> (اختیاری)</span>}
   </label>
-  <input
-    id={id}
-    name={id}
-    type={type}
-    class="h-12 w-full rounded-[4px] border border-line-strong bg-surface px-3.5 text-body text-text transition-colors duration-150 placeholder:text-text-faint focus:border-focus focus:ring-2 focus:ring-focus/25"
-    value={value}
-    placeholder={placeholder}
-    autocomplete={autocomplete}
-    inputmode={inputmode}
-    maxlength={maxlength}
-    dir={dir}
-    data-save={id}
-    aria-describedby={hint ? `${id}-hint` : undefined}
-  />
+  {
+    multiline ? (
+      <textarea
+        id={id}
+        name={id}
+        class="min-h-28 w-full rounded-[4px] border border-line-strong bg-surface px-3.5 py-3 text-body text-text transition-colors duration-150 placeholder:text-text-faint focus:border-focus focus:ring-2 focus:ring-focus/25"
+        placeholder={placeholder}
+        maxlength={maxlength}
+        dir={dir}
+        data-save={id}
+        aria-describedby={hint ? `${id}-hint` : undefined}
+      >
+        {value}
+      </textarea>
+    ) : (
+      <input
+        id={id}
+        name={id}
+        type={type}
+        class="h-12 w-full rounded-[4px] border border-line-strong bg-surface px-3.5 text-body text-text transition-colors duration-150 placeholder:text-text-faint focus:border-focus focus:ring-2 focus:ring-focus/25"
+        value={value}
+        placeholder={placeholder}
+        autocomplete={autocomplete}
+        inputmode={inputmode}
+        maxlength={maxlength}
+        dir={dir}
+        data-save={id}
+        aria-describedby={hint ? `${id}-hint` : undefined}
+      />
+    )
+  }
   {
     hint && (
       <p id={`${id}-hint`} class="text-caption text-text-faint">

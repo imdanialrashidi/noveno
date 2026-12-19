@@ -57,7 +57,7 @@ test("domain skills are discoverable, bounded, and distinct from native wrappers
       /do(?:es)?\s+not\s+(?:install|add) (?:a |an |the )?/i,
       `${name} lacks a duplicate-tool boundary`,
     );
-    for (const status of ["PASS", "FAIL", "UNPROVEN", "BLOCKED"])
+    for (const status of ["passed", "failed", "blocked", "unproven", "unexecuted"])
       assert(source.includes(status), `${name} lacks ${status} evidence vocabulary`);
   }
 });

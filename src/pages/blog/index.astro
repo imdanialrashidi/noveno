@@ -1,9 +1,9 @@
 ---
 /**
- * Blog index (/blog) — وبلاگ نوونو. A straightforward professional blog:
+ * Blog index (/blog)، وبلاگ نوونو. A straightforward professional blog:
  * simple page title, a concise intro, the latest article featured when
  * content exists, then a chronological typographic list (category, date,
- * title, description). No thumbnails required — text-only articles must
+ * title, description). No thumbnails required، text-only articles must
  * look excellent, so the listing is typography-first. Drafts are never
  * listed. The empty state is designed, not accidental.
  *
@@ -30,29 +30,29 @@ const readingLabel = (body: string) => `${toFaDigits(readingMinutes(body))} دق
 ---
 
 <PageLayout
-  title="وبلاگ نوونو — نوشته‌هایی درباره جذب و پیگیری مشتری"
-  description="نوشته‌های کاربردی نوونو برای کسب‌وکارهای خدماتی: جذب مشتری، پیگیری لید، ثبت درخواست و تبدیل بازدید به درخواست — با مثال و بدون وعده تضمینی."
+  title="وبلاگ نوونو | یادداشت‌هایی درباره ساخت محصول، فروش و جذب مشتری"
+  description="یادداشت‌های کاربردی نوونو درباره ساخت محصول، مسیر جذب، ثبت درخواست و تصمیم‌های فنی؛ با مثال و بدون وعدهٔ نتیجهٔ تضمینی."
   path="/blog"
   ogImage="/og/blog.png"
-  ogImageAlt="وبلاگ نوونو — نوشته‌هایی درباره جذب و پیگیری مشتری"
+  ogImageAlt="وبلاگ نوونو؛ یادداشت‌هایی درباره ساخت محصول، فروش و جذب مشتری"
 >
   <Fragment slot="head">
     <link rel="alternate" type="application/rss+xml" title="وبلاگ نوونو" href="/rss.xml" />
   </Fragment>
-  <!-- Page head — simple and direct -->
+  <!-- Page head، simple and direct -->
   <section aria-labelledby="blog-title">
     <div class="mx-auto max-w-[1200px] px-5 py-14 sm:px-8 lg:py-20">
       <p class="text-ui font-medium text-text-faint">نوونو · وبلاگ</p>
       <h1 id="blog-title" class="mt-4 max-w-3xl text-h1-page text-text">وبلاگ نوونو</h1>
       <p class="mt-6 max-w-2xl text-lead text-text-muted">
-        نوشته‌هایی دربارهٔ جذب مشتری، پیگیری لید و ثبت درخواست برای کسب‌وکارهای خدماتی — بر اساس تجربهٔ ساختن
-        سیستم‌های جذب واقعی، با مثال و روش؛ بدون وعدهٔ تضمینی.
+        یادداشت‌هایی دربارهٔ ساخت محصول، مسیر جذب، ثبت درخواست و تصمیم‌های فنی؛ بر اساس تجربهٔ ساختن محصولات
+        واقعی، با مثال و روش؛ بدون وعدهٔ نتیجهٔ تضمینی.
       </p>
       <div class="mt-8 flex flex-wrap gap-4">
         <Button
           href="/audit"
           data={{ "data-event": "primary_cta_click", "data-event-payload": '{"section":"blog-hero"}' }}
-          >بررسی مسیر جذب کسب‌وکارتان</Button
+          >بررسی پروژه</Button
         >
         <Button href="/services" variant="secondary">دیدن خدمات</Button>
       </div>
@@ -68,8 +68,8 @@ const readingLabel = (body: string) => `${toFaDigits(readingMinutes(body))} دق
           <div class="flex flex-col items-start gap-6 border-t border-line py-16">
             <h3 class="text-h2 text-text">اولین نوشته به‌زودی منتشر می‌شود</h3>
             <p class="max-w-xl text-body text-text-muted">
-              این وبلاگ تازه راه افتاده است. اولین نوشته دربارهٔ یکی از موضوع‌های جذب و پیگیری مشتری برای
-              کسب‌وکارهای خدماتی منتشر می‌شود — بدون پرکردن صفحه با محتوای کم‌ارزش.
+              این وبلاگ تازه راه افتاده است. اولین نوشته دربارهٔ یکی از موضوع‌های ساخت محصول، فروش و جذب مشتری
+              برای کسب‌وکارهای خدماتی منتشر می‌شود، بدون پرکردن صفحه با محتوای کم‌ارزش.
             </p>
             <p class="text-meta text-text-faint">
               اگر موضوعی ذهن شما را مشغول کرده، مستقیم بپرسید؛ پاسخ همین‌جا نوشته می‌شود.
@@ -90,7 +90,7 @@ const readingLabel = (body: string) => `${toFaDigits(readingMinutes(body))} دق
                   تازه‌ترین نوشته
                 </span>
                 <span>{featured.data.category}</span>
-                <span aria-hidden="true">—</span>
+                <span aria-hidden="true">·</span>
                 <span>{formatFaDate(featured.data.published_at)}</span>
                 <span aria-hidden="true">·</span>
                 <span>{readingLabel(featured.body ?? "")}</span>
@@ -173,14 +173,14 @@ const readingLabel = (body: string) => `${toFaDigits(readingMinutes(body))} دق
       <p class="mt-8 text-meta text-text-faint">
         {
           published.length > 0
-            ? `${totalLabel} نوشتهٔ منتشرشده — هر نوشته یک مسئلهٔ واقعی از مسیر جذب مشتری را بررسی می‌کند.`
+            ? `${totalLabel} نوشتهٔ منتشرشده. هر نوشته یک مسئلهٔ واقعی از ساخت محصول یا مسیر فروش را بررسی می‌کند.`
             : "هنوز نوشته‌ای منتشر نشده است."
         }
       </p>
     </div>
   </section>
 
-  <!-- Route into services — quiet, after the reading -->
+  <!-- Route into services، quiet, after the reading -->
   <section class="border-t border-line" aria-labelledby="blog-services-title">
     <div class="mx-auto grid max-w-[1200px] gap-10 px-5 py-14 sm:px-8 lg:grid-cols-12 lg:gap-16 lg:py-20">
       <div class="lg:col-span-5">
@@ -200,7 +200,7 @@ const readingLabel = (body: string) => `${toFaDigits(readingMinutes(body))} دق
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-4">
-          <Button href="/audit" size="lg">درخواست بررسی مسیر جذب</Button>
+          <Button href="/audit" size="lg">درخواست بررسی پروژه</Button>
           <Button href="/work" variant="secondary">دیدن کارهای واقعی</Button>
         </div>
       </div>

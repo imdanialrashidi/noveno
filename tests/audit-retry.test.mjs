@@ -20,7 +20,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { initAudit } from "../src/scripts/audit.ts";
-import { AUDIT_OPTIONS } from "../src/data/audit.ts";
+import { AUDIT_OPTIONS, JOURNEY_FIELDS } from "../src/data/audit.ts";
 
 /** Display label for a client enum id — source of truth in src/data/audit.ts. */
 function labelFor(group, id) {
@@ -202,13 +202,7 @@ function buildAuditDom() {
   const steps = [
     {
       id: "lead",
-      fields: [
-        ["name", "text"],
-        ["phone", "text"],
-        ["industry", "select"],
-        ["website", "text"],
-        ["primary_problem", "select"],
-      ],
+      fields: JOURNEY_FIELDS.map((entry) => [entry.id, entry.kind === "select" ? "select" : "text"]),
     },
   ];
 
@@ -267,14 +261,14 @@ class FakeMutationObserver {
  * Any other request is recorded and answered with 200 so a stray server
  * hop is still visible in the assertions.
  */
-function installGlobals({ onLine = true, web3formsMode = "ok" } = {}) {
+function installGlobals({ onLine = true, web3formsMode = "ok", search = "" } = {}) {
   const session = new Map();
   const nav = [];
   const externalCalls = [];
   const beacons = [];
   const state = { web3formsMode };
 
-  globalThis.location = { search: "", pathname: "/audit", assign: (url) => nav.push(url) };
+  globalThis.location = { search, pathname: "/audit", assign: (url) => nav.push(url) };
   globalThis.sessionStorage = {
     getItem: (k) => (session.has(k) ? session.get(k) : null),
     setItem: (k, v) => session.set(k, String(v)),
@@ -368,9 +362,15 @@ async function fillLeadForm(dom, overrides = {}) {
   const values = {
     name: "علی رضایی",
     phone: "۰۹۱۰۲۲۵۶۹۸۶",
-    industry: "restaurant_cafe",
+    business_name: "آموزشگاه آوا",
+    email: "ali@example.com",
     website: "https://example.com",
-    primary_problem: "scattered_lost",
+    industry: "education",
+    requested_service: "education_platform",
+    project_scope: "new_product",
+    budget_range: "300_600",
+    timeline: "next_month",
+    details: "برای دوره‌های آنلاین به پنل کاربر و مسیر اشتراک نیاز داریم.",
     ...overrides,
   };
   for (const [id, value] of Object.entries(values)) {
@@ -418,8 +418,12 @@ test("static submit: exactly one Web3Forms POST, no API hop, thank-you only on {
   assert.equal(body.access_key, "wf-test-key");
   assert.equal(body.name, "علی رضایی");
   assert.equal(body.phone, "09102256986", "the phone is normalized before it leaves the browser");
-  assert.equal(body.industry, labelFor("industry", "restaurant_cafe"));
-  assert.equal(body.primary_problem, labelFor("problems", "scattered_lost"));
+  assert.equal(body.industry, labelFor("industry", "education"));
+  assert.equal(body.requested_service, labelFor("needs", "education_platform"));
+  assert.equal(body.project_scope, labelFor("scope", "new_product"));
+  assert.equal(body.budget_range, labelFor("budgetRanges", "300_600"));
+  assert.equal(body.timeline, labelFor("timeline", "next_month"));
+  assert.equal(body.project_details, "برای دوره‌های آنلاین به پنل کاربر و مسیر اشتراک نیاز داریم.");
   assert.ok(body.submission_id, "every lead carries a submission id");
   assert.ok(!("cf_turnstile_token" in body), "no Turnstile token may be sent anymore");
   assert.ok(!("validation_receipt" in body), "no server receipt exists on static hosting");
@@ -439,7 +443,7 @@ test("delivery failure keeps the visitor on /audit with values, then retry reuse
   await fillLeadForm(dom);
   await sleep(10);
 
-  assert.equal(web3Posts(env).length, 2, "bounded delivery retry: two attempts, then stop");
+  assert.equal(web3Posts(env).length, 1, "one explicit POST per click; no automatic duplicate delivery");
   assert.equal(bannerBlock(dom, "delivery").hidden, false, "a truthful delivery banner is shown");
   assert.equal(dom.getElementById("audit-next").disabled, false, "the submit button is not left stuck");
   assert.equal(env.nav.length, 0, "no navigation without confirmed delivery");
@@ -453,8 +457,9 @@ test("delivery failure keeps the visitor on /audit with values, then retry reuse
   bannerBlock(dom, "delivery").querySelector("[data-retry]").dispatchEvent("click");
   await sleep(10);
 
-  assert.equal(web3Posts(env).length, 3, "retry issues one more delivery attempt");
-  assert.equal(JSON.parse(web3Posts(env)[2].body).submission_id, submissionId, "submission_id stays stable");
+  assert.equal(web3Posts(env).length, 2, "manual retry issues one more delivery attempt");
+  assert.equal(JSON.parse(web3Posts(env)[1].body).submission_id, submissionId, "submission_id stays stable");
+  assert.equal(JSON.parse(web3Posts(env)[1].body).delivery_attempt, "2");
   assert.deepEqual(env.nav, ["/audit/thank-you"]);
 });
 
@@ -495,7 +500,7 @@ test("network failure is reported as a delivery failure after the bounded retry"
   await fillLeadForm(dom);
   await sleep(10);
 
-  assert.equal(web3Posts(env).length, 2, "one initial attempt plus one retry, never more");
+  assert.equal(web3Posts(env).length, 1, "a network failure does not auto-send a duplicate");
   assert.equal(bannerBlock(dom, "delivery").hidden, false);
   assert.equal(env.nav.length, 0);
 });
@@ -527,4 +532,94 @@ test("a filled honeypot is dropped silently: no delivery, no banner, no navigati
   assert.equal(env.externalCalls.length, 0, "bots get no delivery");
   assert.equal(env.nav.length, 0, "bots never reach thank-you");
   assert.equal(env.beacons.length, 0, "bots never fire audit_submitted");
+});
+
+test("repeated clicks during delivery do not create a second request", async () => {
+  const env = installGlobals();
+  const dom = buildAuditDom();
+  globalThis.document = dom.document;
+  initAudit({ ...OK_CONFIG });
+
+  const values = {
+    name: "علی رضایی",
+    phone: "۰۹۱۰۲۲۵۶۹۸۶",
+    business_name: "آموزشگاه آوا",
+    industry: "education",
+    requested_service: "education_platform",
+    project_scope: "new_product",
+    budget_range: "300_600",
+    timeline: "next_month",
+    details: "برای دوره‌های آنلاین به پنل کاربر و مسیر اشتراک نیاز داریم.",
+  };
+  for (const [id, value] of Object.entries(values)) setField(dom, id, value);
+
+  const button = dom.getElementById("audit-next");
+  button.dispatchEvent("click");
+  button.dispatchEvent("click");
+  button.dispatchEvent("click");
+  await sleep(10);
+
+  assert.equal(web3Posts(env).length, 1, "one submission click sequence produces one POST");
+  assert.deepEqual(env.nav, ["/audit/thank-you"]);
+});
+
+test("service deep links preselect the matching inquiry option and persist it in the draft", () => {
+  const env = installGlobals({ search: "?service=industrial_b2b" });
+  const dom = buildAuditDom();
+  globalThis.document = dom.document;
+  initAudit({ ...OK_CONFIG });
+
+  assert.equal(dom.getElementById("requested_service").value, "industrial_b2b");
+  assert.equal(draftOf(env).values.requested_service, "industrial_b2b");
+});
+
+test("an invalid or missing required field blocks delivery with an inline error", async () => {
+  const env = installGlobals();
+  const dom = buildAuditDom();
+  globalThis.document = dom.document;
+  initAudit({ ...OK_CONFIG });
+  setField(dom, "name", "علی رضایی");
+  setField(dom, "phone", "۱۲۳");
+  dom.getElementById("audit-next").dispatchEvent("click");
+  await sleep(5);
+
+  assert.equal(web3Posts(env).length, 0, "no request leaves the browser");
+  assert.equal(bannerBlock(dom, "validation").hidden, false);
+  assert.equal(dom.getElementById("phone").getAttribute("aria-invalid"), "true");
+  assert.equal(dom.getElementById("phone-error").hidden, false);
+  assert.equal(dom.getElementById("business_name-error").hidden, false);
+  assert.match(
+    dom.getElementById("business_name-error").querySelector("[data-error-text]").textContent,
+    /نام کسب‌وکار/,
+    "every required field must have visible error copy",
+  );
+  assert.equal(env.nav.length, 0);
+});
+
+test("an invalid optional email blocks delivery with actionable feedback", async () => {
+  const env = installGlobals();
+  const dom = buildAuditDom();
+  globalThis.document = dom.document;
+  initAudit({ ...OK_CONFIG });
+  for (const [id, value] of Object.entries({
+    name: "علی رضایی",
+    phone: "۰۹۱۲۳۴۵۶۷۸۹",
+    business_name: "آموزشگاه آوا",
+    email: "ali@",
+    industry: "education",
+    requested_service: "education_platform",
+    project_scope: "new_product",
+    budget_range: "300_600",
+    timeline: "next_month",
+    details: "برای دوره‌های آنلاین به پنل کاربر و مسیر اشتراک نیاز داریم.",
+  })) {
+    setField(dom, id, value);
+  }
+  dom.getElementById("audit-next").dispatchEvent("click");
+  await sleep(5);
+
+  assert.equal(web3Posts(env).length, 0, "invalid optional email must not be delivered");
+  assert.equal(dom.getElementById("email").getAttribute("aria-invalid"), "true");
+  assert.equal(dom.getElementById("email-error").hidden, false);
+  assert.equal(env.nav.length, 0);
 });

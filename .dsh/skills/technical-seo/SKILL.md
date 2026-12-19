@@ -29,12 +29,12 @@ Search Console data that was not supplied.
 
 ## Evidence contract
 
-Return URL, response/rendering source, observation, and `PASS`, `FAIL`,
-`UNPROVEN`, or `BLOCKED` for each criterion. Distinguish source HTML from
+Return URL, response/rendering source, observation, and `passed`, `failed`,
+`blocked`, `unproven`, or `unexecuted` for each criterion. Distinguish source HTML from
 client-only post-hydration DOM, lab crawl from production/field evidence, and
 valid structured data from a guaranteed rich result. Do not invent titles,
 schema values, keywords, or organization facts. A missing production crawl or
-Search Console account is explicitly `UNPROVEN`.
+Search Console account is explicitly `unproven`.
 
 Use the current [Google Search Essentials](https://developers.google.com/search/docs/essentials),
 [structured-data policies](https://developers.google.com/search/docs/appearance/structured-data/sd-policies),

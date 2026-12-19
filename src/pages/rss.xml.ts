@@ -6,9 +6,9 @@ import { FALLBACK_SITE_ORIGIN } from "../../scripts/lib/site-origin.mjs";
 export async function GET(context: { site?: URL }) {
   const posts = publishedBlog(await getCollection("blog"));
   return rss({
-    title: "وبلاگ نوونو — نوشته‌هایی درباره جذب و پیگیری مشتری",
+    title: "وبلاگ نوونو | یادداشت‌هایی درباره ساخت محصول، فروش و جذب مشتری",
     description:
-      "نوشته‌های کاربردی نوونو برای کسب‌وکارهای خدماتی: جذب مشتری، پیگیری لید، ثبت درخواست و تبدیل بازدید به درخواست — با مثال و بدون وعده تضمینی.",
+      "یادداشت‌های کاربردی نوونو درباره ساخت محصول، مسیر جذب، ثبت درخواست و تصمیم‌های فنی؛ بدون وعدهٔ نتیجهٔ تضمینی.",
     site: context.site ?? new URL(FALLBACK_SITE_ORIGIN),
     items: posts.map((post) => ({
       title: post.data.title,

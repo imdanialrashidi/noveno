@@ -21,7 +21,7 @@ tags: ["کلینیک", "نوبت‌دهی", "اعتمادسازی"]
 <div class="fig-row"><span class="fig-key">سنجش درست</span><span class="fig-val">تعداد درخواست‌های ثبت‌شده به تفکیک مسیر (تبلیغ، اینستاگرام، جست‌وجو) و پیگیری هر کدام.</span></div>
 </div>
 </div>
-<figcaption class="fig-cap">خلاصه: سایت کلینیک یک مسیر است — نمایش اعتماد، پاسخ به تردید، ثبت درخواست و پیگیری. دربارهٔ <a href="/blog/simple-lead-tracking-system/">ثبت و پیگیری لید</a> بیشتر توضیح داده‌ایم.</figcaption>
+<figcaption class="fig-cap">خلاصه: سایت کلینیک یک مسیر است، نمایش اعتماد، پاسخ به تردید، ثبت درخواست و پیگیری. دربارهٔ <a href="/blog/simple-lead-tracking-system/">ثبت و پیگیری لید</a> بیشتر توضیح داده‌ایم.</figcaption>
 </figure>
 
 ## در این نوشته
@@ -45,11 +45,11 @@ tags: ["کلینیک", "نوبت‌دهی", "اعتمادسازی"]
 <div class="fig-stage">
 <span class="fig-tag">شش ایستگاه مسیر</span>
 <div class="fig-list">
-<div class="fig-row"><span class="fig-num">۰۱</span><span class="fig-key">ورود</span><span class="fig-val">جست‌وجو، تبلیغ یا معرفی — بسته به کانال، پیام ورودی باید همان باشد که در مبدأ دیده شده.</span></div>
+<div class="fig-row"><span class="fig-num">۰۱</span><span class="fig-key">ورود</span><span class="fig-val">جست‌وجو، تبلیغ یا معرفی، بسته به کانال، پیام ورودی باید همان باشد که در مبدأ دیده شده.</span></div>
 <div class="fig-row"><span class="fig-num">۰۲</span><span class="fig-key">صفحهٔ خدمت</span><span class="fig-val">خدمت موردنظر، دامنهٔ کار، مرحله‌های انجام و آنچه نیست.</span></div>
 <div class="fig-row"><span class="fig-num">۰۳</span><span class="fig-key">اعتماد</span><span class="fig-val">پزشک، کلینیک، نشانی و هر چیزی که قابل راستی‌آزمایی باشد.</span></div>
 <div class="fig-row"><span class="fig-num">۰۴</span><span class="fig-key">تردیدها</span><span class="fig-val">سؤال‌های پرتکرار: چقدر طول می‌کشد، چه چیزی لازم است، هزینهٔ مشاوره.</span></div>
-<div class="fig-row"><span class="fig-num">۰۵</span><span class="fig-key">اقدام</span><span class="fig-val">تماس، پیام‌رسان یا فرم نوبت — یک مسیر اصلی، نه سه مسیر با هم.</span></div>
+<div class="fig-row"><span class="fig-num">۰۵</span><span class="fig-key">اقدام</span><span class="fig-val">تماس، پیام‌رسان یا فرم نوبت، یک مسیر اصلی، نه سه مسیر با هم.</span></div>
 <div class="fig-row"><span class="fig-num">۰۶</span><span class="fig-key">ثبت و پیگیری</span><span class="fig-val">درخواست با منبع مشخص ثبت می‌شود و یک نفر پیگیر آن است.</span></div>
 </div>
 </div>
@@ -125,7 +125,7 @@ tags: ["کلینیک", "نوبت‌دهی", "اعتمادسازی"]
 </div>
 <p class="mock-lead">پس از ثبت، تأیید روشن نمایش داده می‌شود و درخواست با منبع خودش ثبت و به یک نفر برای پیگیری سپرده می‌شود.</p>
 </div>
-<figcaption class="fig-cap">نمونهٔ نوشتاری — چهار فیلد برای یک مسیر نوبت ساده. این نمونه دربارهٔ فرایند جذب است، نه دربارهٔ محتوای پزشکی.</figcaption>
+<figcaption class="fig-cap">نمونهٔ نوشتاری، چهار فیلد برای یک مسیر نوبت ساده. این نمونه دربارهٔ فرایند جذب است، نه دربارهٔ محتوای پزشکی.</figcaption>
 </figure>
 
 ## اعتمادسازی بدون اغراق
@@ -152,7 +152,7 @@ tags: ["کلینیک", "نوبت‌دهی", "اعتمادسازی"]
 <div class="mock-block"><span class="fig-num">۰۴</span><span class="mock-block-body"><span class="mock-block-label">پرسش‌های پرتکرار</span><span class="mock-block-note">همان‌هایی که هر روز در تماس تکرار می‌شوند.</span></span></div>
 <div class="mock-actions"><span class="mock-cta">درخواست مشاوره</span><span class="mock-cta mock-cta--ghost">تماس با کلینیک</span></div>
 </div>
-<figcaption class="fig-cap">نمونهٔ چیدمان — محتوای پزشکی این صفحه باید توسط خود کلینیک نوشته و بازبینی شود؛ نوونو ساختار، متن‌نویسی و مسیر ثبت را انجام می‌دهد.</figcaption>
+<figcaption class="fig-cap">نمونهٔ چیدمان، محتوای پزشکی این صفحه باید توسط خود کلینیک نوشته و بازبینی شود؛ نوونو ساختار، متن‌نویسی و مسیر ثبت را انجام می‌دهد.</figcaption>
 </figure>
 
 ## هزینهٔ سایت کلینیک در ۱۴۰۵
@@ -196,8 +196,8 @@ tags: ["کلینیک", "نوبت‌دهی", "اعتمادسازی"]
 <!-- prettier-ignore -->
 <div class="fig-stage">
 <span class="fig-tag">قدم بعدی</span>
-<p class="mock-lead">اگر کلینیک شما از اینستاگرام، معرفی یا تبلیغات ورودی دارد ولی درخواست‌ها پراکنده‌اند، می‌توانید وضعیت فعلی مسیر را برای بررسی بفرستید. <a href="/audit" data-event="primary_cta_click" data-event-payload='{"section":"blog-article-clinic"}'>درخواست بررسی مسیر جذب</a> چند سؤال کوتاه است و خروجی‌اش یک فهرست مشخص از گلوگاه‌هاست — از جمله اینکه مسیر نوبت شما کجا از هم می‌پاشد.</p>
-<p><a href="/audit" data-event="primary_cta_click" data-event-payload='{"section":"blog-article-clinic"}'>درخواست بررسی مسیر جذب</a></p>
+<p class="mock-lead">اگر کلینیک شما از اینستاگرام، معرفی یا تبلیغات ورودی دارد ولی درخواست‌ها پراکنده‌اند، می‌توانید وضعیت فعلی مسیر را برای بررسی بفرستید. <a href="/audit" data-event="primary_cta_click" data-event-payload='{"section":"blog-article-clinic"}'>درخواست بررسی پروژه</a> چند مورد کوتاه است و خروجی‌اش یک فهرست مشخص از گلوگاه‌هاست، از جمله اینکه مسیر نوبت شما کجا از هم می‌پاشد.</p>
+<p><a href="/audit" data-event="primary_cta_click" data-event-payload='{"section":"blog-article-clinic"}'>درخواست بررسی پروژه</a></p>
 </div>
 
 اگر می‌خواهید بدانید نوونو چه چیزی را «واقعی» می‌داند، [نمونه‌کارها](/work) را ببینید: کارهایی که واقعاً ساخته شده‌اند با برچسب صادقانه، و طرح‌هایی که فقط «نمونهٔ نمایشی» هستند و همان‌طور هم معرفی می‌شوند. روند کار ما هم در [صفحهٔ همکاری](/process) آمده است.

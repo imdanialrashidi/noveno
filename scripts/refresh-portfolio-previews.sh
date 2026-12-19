@@ -19,7 +19,6 @@ items=(
   # mobile-khorsandi uses the owner-supplied screenshot (Oct 2026) — do NOT
   # refresh it from thum.io; re-crop the owner file instead.
   "elsa-hamrah|https://elsahamrah.com/"
-  "php-ielts-house|https://phpieltshouse.ir/"
   "isbatab|https://isbatab.ir/"
   "study|https://study.danialrashidi.ir/"
 )

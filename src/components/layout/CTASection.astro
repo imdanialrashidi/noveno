@@ -27,19 +27,19 @@ interface Props {
 }
 
 const {
-  title = "ببینیم مسیر فعلی جذب مشتری شما کجا می‌تواند بهتر شود.",
-  support = "چند سؤال کوتاه درباره کسب‌وکارتان پاسخ دهید تا قبل از تماس، تصویر دقیق‌تری از وضعیت فعلی داشته باشیم.",
+  title = "مسئله را بگویید؛ دربارهٔ مسیر درست و مرحلهٔ اول صریح صحبت کنیم.",
+  support = "فرم کوتاه پروژه را پر کنید تا قبل از تماس، تصویر روشنی از نیاز، محدوده و زمان‌بندی داشته باشیم.",
   primaryHref = CTA_URL,
   primaryLabel = PRIMARY_CTA_LABEL,
   hideRail = false,
   brand = false,
 } = Astro.props;
 
-const stages = ["توجه", "درخواست", "ثبت", "پیگیری"];
+const stages = ["گفت‌وگو", "تحلیل", "ساخت", "تحویل"];
 ---
 
 <section class="border-t border-line bg-surface-soft" aria-labelledby="cta-title">
-  <div class="mx-auto max-w-[1200px] px-5 py-16 sm:px-8 lg:py-24" data-reveal>
+  <div class="mx-auto max-w-[1200px] px-5 py-16 sm:px-8 lg:py-24">
     <div class="grid gap-12 lg:grid-cols-2 lg:items-center lg:gap-20">
       <div class="flex flex-col items-start gap-6">
         <h2 id="cta-title" class="text-h2 max-w-2xl text-text">{title}</h2>
@@ -62,7 +62,9 @@ const stages = ["توجه", "درخواست", "ثبت", "پیگیری"];
             <span class="text-caption tnum" dir="ltr">{CONTACT.phone}</span>
           </Button>
         </div>
-        <p class="text-meta text-text-faint">بدون وعده فروش تضمینی؛ ابتدا مسیر فعلی کسب‌وکار بررسی می‌شود.</p>
+        <p class="text-meta text-text-faint">
+          پیش از شروع، محدوده، خروجی و هزینه روشن می‌شود. وعدهٔ نتیجهٔ تضمینی نمی‌دهیم.
+        </p>
       </div>
 
       {
@@ -82,8 +84,8 @@ const stages = ["توجه", "درخواست", "ثبت", "پیگیری"];
                 fill="currentColor"
               />
             </svg>
-            <p class="text-meta font-semibold text-text">مسیر مشتری، از توجه تا پیگیری</p>
-            <ul class="mt-6 flex flex-col" style="--sweep-cover: var(--surface-soft)" data-reveal-stagger>
+            <p class="text-meta font-semibold text-text">از گفت‌وگو تا تحویل قابل آزمون</p>
+            <ul class="mt-6 flex flex-col" style="--sweep-cover: var(--surface-soft)">
               {stages.map((stage, i) => (
                 <li class="flex items-center gap-4 border-t border-line py-4" data-reveal-item={i} data-sweep>
                   <span class="flex h-7 w-7 flex-none items-center justify-center rounded-[1px] bg-primary-soft text-ui font-semibold text-accent-strong tnum">
@@ -94,7 +96,7 @@ const stages = ["توجه", "درخواست", "ثبت", "پیگیری"];
               ))}
             </ul>
             <p class="mt-6 border-t border-line pt-5 text-caption text-text-faint">
-              همین وب‌سایت، اجرای عملی همین اصول است: ثبت درخواست، اندازه‌گیری و پیگیری.
+              همین وب‌سایت با همین روش ساخته شده است: مسیر روشن، ثبت درخواست و پیگیری.
             </p>
           </div>
         ) : (

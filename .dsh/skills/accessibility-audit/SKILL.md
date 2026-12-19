@@ -32,7 +32,7 @@ route/journey and the acceptance criteria that could regress.
 ## Evidence contract
 
 Return a table with criterion, exact route/state/viewport, observation, and one
-of `PASS`, `FAIL`, `UNPROVEN`, or `BLOCKED`. DOM/ARIA and keyboard evidence are
+of `passed`, `failed`, `blocked`, `unproven`, or `unexecuted`. DOM/ARIA and keyboard evidence are
 not pixel evidence; a screenshot path or source inspection alone cannot prove
 visual accessibility. Record the browser/runtime version and fixture used when
 the result may be reproduced.
@@ -41,7 +41,7 @@ If a defect is found, propose the smallest fix and load `test-design` only when
 an automated regression would add a distinct failure signal. Do not redesign a
 surface or add dependencies as part of an audit. If the browser or product
 prerequisite is unavailable, preserve the failure and mark the affected
-criterion `BLOCKED` or `UNPROVEN` rather than inferring a pass.
+criterion `blocked` or `unproven` rather than inferring a pass.
 
 Use the version-matched [WCAG 2.2](https://www.w3.org/TR/WCAG22/) text for an
 ambiguous success criterion. Cite the relevant criterion in the report, but do

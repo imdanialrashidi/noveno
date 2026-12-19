@@ -1,0 +1,34 @@
+---
+import {
+  formatPackageToman,
+  formatPackageUsd,
+  type PricePackage,
+  type PricingDisplay,
+} from "../../data/pricing";
+
+interface Props {
+  pkg: PricePackage;
+  display: PricingDisplay;
+  showToman?: boolean;
+  class?: string;
+}
+
+const { pkg, display, showToman = true, class: className = "" } = Astro.props;
+const monthly = pkg.kind === "monthly" ? " در ماه" : "";
+const showEquivalent = showToman && display.status === "active" && display.usdIrrRate;
+---
+
+<div class:list={["flex flex-col gap-1", className]}>
+  <p class="text-data text-lg text-text tnum lg:text-xl">
+    <span class="sr-only">قیمت پایه: </span>
+    {formatPackageUsd(pkg.price)}{monthly}
+  </p>
+  {
+    showEquivalent && display.usdIrrRate && (
+      <p class="text-meta text-text-faint tnum">
+        معادل تقریبی: {formatPackageToman(pkg.price, display.usdIrrRate)}
+        {monthly}
+      </p>
+    )
+  }
+</div>

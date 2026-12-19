@@ -39,6 +39,28 @@ const work = defineCollection({
       problem: z.string().optional(),
       solution: z.string().optional(),
       components: z.array(z.string()).default([]),
+      /** Client engagement vs an independent Noveno product. */
+      engagement: z.enum(["client", "independent"]).default("client"),
+      /** Service-page/audit-prefill target for the inquiry CTA. */
+      service: z
+        .enum([
+          "education_platform",
+          "industrial_b2b",
+          "custom_software",
+          "ecommerce_automation",
+          "acquisition_system",
+          "agency_partnership",
+          "maintenance_support",
+          "discovery",
+          "not_sure",
+        ])
+        .default("custom_software"),
+      /** The founder's concrete contribution to the engagement. */
+      role: z.string().optional(),
+      /** High-level technical/product decisions that are safe to publish. */
+      technical: z.array(z.string()).default([]),
+      /** Live public URL when the delivered surface is publicly reachable. */
+      liveUrl: z.url().optional(),
       metrics: z.array(metric).default([]),
       limitations: z.array(z.string()).default([]),
       /** Draft gate — drafts never build, never appear on /work, /, or in the sitemap. */
@@ -57,6 +79,24 @@ const work = defineCollection({
       problem: z.string().optional(),
       solution: z.string().optional(),
       components: z.array(z.string()).default([]),
+      engagement: z.enum(["client", "independent"]).default("client"),
+      /** Service-page/audit-prefill target for the inquiry CTA. */
+      service: z
+        .enum([
+          "education_platform",
+          "industrial_b2b",
+          "custom_software",
+          "ecommerce_automation",
+          "acquisition_system",
+          "agency_partnership",
+          "maintenance_support",
+          "discovery",
+          "not_sure",
+        ])
+        .default("custom_software"),
+      role: z.string().optional(),
+      technical: z.array(z.string()).default([]),
+      liveUrl: z.url().optional(),
       metrics: z.array(metric).default([]),
       limitations: z.array(z.string()).default([]),
       /** Honest outcome marker: «در دست اندازهگیری» | «نامشخص». */
@@ -77,6 +117,22 @@ const work = defineCollection({
       problem: z.string().optional(),
       solution: z.string().optional(),
       components: z.array(z.string()).default([]),
+      role: z.string().optional(),
+      technical: z.array(z.string()).default([]),
+      liveUrl: z.url().optional(),
+      service: z
+        .enum([
+          "education_platform",
+          "industrial_b2b",
+          "custom_software",
+          "ecommerce_automation",
+          "acquisition_system",
+          "agency_partnership",
+          "maintenance_support",
+          "discovery",
+          "not_sure",
+        ])
+        .default("custom_software"),
       /** Design goals — «هدف طراحی», never results. */
       goals: z.array(z.string()).default([]),
       /** Proposed KPIs — «KPI پیشنهادی», never measured results. */

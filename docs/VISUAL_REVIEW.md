@@ -17,11 +17,11 @@ Require, when the application can run:
 
 Record viewport size, route, state/fixture, theme, locale/direction, and commit/diff scope. A screenshot without state provenance is weak evidence.
 
-Record which images/regions were actually received and inspected, not just captured. Model capability metadata and tool image counts are delivery diagnostics, not visual acceptance. Reopen images in a fresh evaluator context; if image input is unavailable, blocked, or unreadable, mark dependent dimensions `UNPROVEN`, do not assign invented numeric scores or a passing average, and return `NOT READY` when those dimensions are required. Derive exact measurements and interaction claims from DOM/tests rather than visual estimates.
+Record which images/regions were actually received and inspected, not just captured. Model capability metadata and tool image counts are delivery diagnostics, not visual acceptance. Reopen images in a fresh evaluator context; if image input is unavailable, blocked, or unreadable, mark dependent dimensions `unproven`, do not assign invented numeric scores or a passing average, and return `changes required` or `blocked` (not `ready`) when those dimensions are required. Derive exact measurements and interaction claims from DOM/tests rather than visual estimates.
 
 ## Hard gates
 
-Any required hard-gate failure makes the visual verdict `NOT READY`, regardless of craft score.
+Any required hard-gate failure makes the visual verdict `changes required`, regardless of craft score.
 
 1. The critical journey is functional; no accepted control is decorative or display-only.
 2. No material overflow, clipping, unreadable overlap, broken media, or unexpected layout shift appears in required states.
@@ -93,14 +93,14 @@ These are not banned styles. They require product-specific justification.
 
 For each evidence-backed issue include:
 
-- severity: `BLOCKER`, `MAJOR`, `MINOR`, or `NIT`;
+- severity: `blocker`, `major`, or `minor`;
 - route/state/viewport and screenshot or DOM evidence;
 - violated contract/rubric dimension;
 - user-visible consequence;
 - smallest coherent fix;
 - proof needed to close it.
 
-End with hard-gate status, dimension scores, arithmetic average, strongest product-specific choice, most generic choice, and `READY`, `READY WITH FIXES`, or `NOT READY`.
+End with hard-gate status, dimension scores, arithmetic average, strongest product-specific choice, most generic choice, and `ready`, `changes required`, or `blocked`.
 
 ## Primary reference basis
 

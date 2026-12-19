@@ -5,6 +5,8 @@ export type ProofKind = "case-study" | "project" | "concept";
 
 interface Props {
   kind: ProofKind;
+  /** Optional plain-language override (e.g. client engagement vs independent product). */
+  label?: string;
 }
 
 /**
@@ -29,6 +31,7 @@ const config: Record<ProofKind, { label: string; classes: string }> = {
 };
 
 const c = config[Astro.props.kind];
+const shownLabel = Astro.props.label ?? c.label;
 ---
 
 <span
@@ -37,5 +40,5 @@ const c = config[Astro.props.kind];
     c.classes,
   ]}
 >
-  {c.label}
+  {shownLabel}
 </span>

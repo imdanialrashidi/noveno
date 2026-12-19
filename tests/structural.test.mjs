@@ -155,27 +155,27 @@ test("homepage hero is brand-led: signal-field artwork + stage strip, no screens
   assert.ok(!/photography\//.test(hero), "hero must not reference photography");
   assert.match(hero, /hero-stages/, "hero must carry the 4-stage typographic strip");
   assert.match(hero, /data-hero-stages/, "hero strip must be wired for the quiet entrance");
-  // the audit UI screenshot survives below the fold as proof (system section)
-  assert.ok(home.includes("noveno-website-audit"), "real product UI must remain as proof below the hero");
+  // real product previews remain below the fold as proof (both are lazy)
+  assert.ok(home.includes("kidotalks-hero"), "Kidotalks real preview must remain as proof");
+  assert.ok(home.includes("fastenglish-podcast-hero"), "Fast English real preview must remain as proof");
 });
 
-test("homepage self-check stays CSS-only: no form, no field names, no storage", () => {
-  // The section tells the visitor, in plain words, that nothing is sent or
-  // stored. Regression to protect: wrapping the checklist in a <form>, giving
-  // a checkbox a `name`, or wiring storage/analytics to the selections would
-  // silently turn a reading aid into data collection (DESIGN §0, §16 ninth).
+test("homepage exposes the priority markets and featured work", () => {
   const home = fs.readFileSync(path.join(dist, "index.html"), "utf8");
-  const start = home.indexOf('class="selfcheck"');
-  assert.ok(start > -1, "homepage must contain the self-check");
-  const section = home.slice(home.lastIndexOf("<section", start), home.indexOf("</section>", start));
-  assert.ok(!/<form[\s>]/.test(section), "self-check must not be inside a form");
-  const inputs = [...section.matchAll(/<input[^>]*type="checkbox"[^>]*>/g)].map((m) => m[0]);
-  assert.equal(inputs.length, 6, "self-check must render six real checkboxes");
-  for (const input of inputs) {
-    assert.ok(!/\sname=/.test(input), "self-check checkboxes must not submit a field");
-    assert.ok(!/data-(event|track)/.test(input), "self-check must not wire analytics to selections");
+  for (const route of [
+    "/services/education",
+    "/services/industrial",
+    "/services/custom-software",
+    "/services/ecommerce-automation",
+    "/services/agency",
+    "/services/acquisition",
+    "/services/maintenance",
+  ]) {
+    assert.ok(home.includes(`href="${route}"`), `homepage must link ${route}`);
   }
-  assert.ok(!/localStorage|sessionStorage/.test(section), "self-check must not store state");
+  assert.ok(home.includes('href="/work/fastenglish-podcast"'), "Fast English must lead the proof");
+  assert.ok(home.includes('href="/work/kidotalks"'), "Kidotalks must lead the proof");
+  assert.ok(home.includes("پروژهٔ مشتری"), "client engagement label must be visible");
 });
 
 test("old /insights routes no longer build — no duplicate indexable routes", () => {
@@ -311,9 +311,10 @@ test("no dead internal links in built pages", () => {
     const hrefs = [...html.matchAll(/href="(\/[^"#]*)/g)].map((m) => m[1]);
     for (const href of hrefs) {
       if (href.startsWith("tel:") || href.startsWith("mailto:") || href.startsWith("https://")) continue;
-      const target = path.join(dist, href === "/" ? "index.html" : href + "/index.html");
+      const targetPath = href.split("?")[0].split("#")[0];
+      const target = path.join(dist, targetPath === "/" ? "index.html" : targetPath + "/index.html");
       assert.ok(
-        fs.existsSync(target) || fs.existsSync(path.join(dist, href.replace(/^\//, ""))),
+        fs.existsSync(target) || fs.existsSync(path.join(dist, targetPath.replace(/^\//, ""))),
         `${path.relative(dist, file)}: dead link ${href}`,
       );
     }

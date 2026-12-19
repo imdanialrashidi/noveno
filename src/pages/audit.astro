@@ -34,17 +34,20 @@ const web3formsUrl = import.meta.env.PUBLIC_WEB3FORMS_URL ?? "https://api.web3fo
 const auditConfig = { web3formsKey, web3formsUrl };
 
 const [step] = JOURNEY_STEPS;
+const contactFieldIds = new Set(["name", "phone", "business_name", "email", "website"]);
+const contactFields = JOURNEY_FIELDS.filter((field) => contactFieldIds.has(field.id));
+const projectFields = JOURNEY_FIELDS.filter((field) => !contactFieldIds.has(field.id));
 ---
 
 <PageLayout
-  title="درخواست بررسی مسیر جذب | نوونو"
-  description="پنج سؤال کوتاه درباره کسب‌وکارتان تا مسیر فعلی جذب مشتری بررسی شود. بررسی اولیه رایگان است و فروش تضمین نمی‌شود."
+  title="شروع پروژه | نوونو"
+  description="فرم کوتاه شروع پروژه: نام، نوع خدمت، محدوده، بودجهٔ تقریبی، زمان شروع و توضیح کوتاه مسئله. گفت‌وگوی اولیه رایگان است."
   path="/audit"
 >
   <PageHero
     id="audit-title"
-    title="بررسی مسیر جذب"
-    lead="پنج سؤال کوتاه، حدود دو دقیقه وقت. اول وضعیت فعلی شما را می‌بینیم، بعد درباره مسیر و هزینه حرف می‌زنیم."
+    title="شروع پروژه"
+    lead="چند مورد کوتاه دربارهٔ کسب‌وکار و پروژه بنویسید تا قبل از تماس تصویر روشنی داشته باشیم. پر کردن فرم حدود دو دقیقه وقت می‌گیرد."
   />
 
   <section class="border-t border-line" aria-labelledby="audit-form-title">
@@ -53,7 +56,7 @@ const [step] = JOURNEY_STEPS;
         <!-- Form card (right on desktop, first interaction surface) -->
         <div class="lg:col-span-7">
           <div
-            class="w-full max-w-[560px] rounded-[8px] border border-line bg-surface p-6 shadow-panel sm:p-8"
+            class="w-full max-w-[620px] rounded-[8px] border border-line bg-surface p-6 shadow-panel sm:p-8"
             data-audit-config={JSON.stringify(auditConfig)}
           >
             <p class="sr-only" id="step-announce" aria-live="polite"></p>
@@ -301,15 +304,17 @@ const [step] = JOURNEY_STEPS;
                 data-honeypot
               />
               <div class="flex flex-col gap-8">
-                {
-                  (
-                    <section data-step-section={step.id} aria-labelledby={`step-${step.id}-title`}>
-                      <h2 id={`step-${step.id}-title`} tabindex="-1" class="text-h3 text-text">
-                        {step.question}
-                      </h2>
-                      <p class="mt-2 text-body text-text-muted">{step.description}</p>
-                      <div class="mt-6 flex flex-col gap-5">
-                        {JOURNEY_FIELDS.filter((f) => step.fields.some((s) => s.id === f.id)).map((field) =>
+                <section data-step-section={step.id} aria-labelledby={`step-${step.id}-title`}>
+                  <h2 id={`step-${step.id}-title`} tabindex="-1" class="text-h3 text-text">
+                    {step.question}
+                  </h2>
+                  <p class="mt-2 text-body text-text-muted">{step.description}</p>
+
+                  <fieldset class="mt-7 border-0 p-0">
+                    <legend class="mb-4 text-ui font-semibold text-text">اطلاعات تماس و کسب‌وکار</legend>
+                    <div class="flex flex-col gap-5">
+                      {
+                        contactFields.map((field) =>
                           field.kind === "select" ? (
                             <Select
                               id={field.id}
@@ -330,13 +335,47 @@ const [step] = JOURNEY_STEPS;
                               autocomplete={field.autocomplete}
                               inputmode={field.inputmode}
                               maxlength={field.maxlength}
+                              dir={field.dir}
                             />
                           ),
-                        )}
-                      </div>
-                    </section>
-                  )
-                }
+                        )
+                      }
+                    </div>
+                  </fieldset>
+
+                  <fieldset class="mt-8 border-0 p-0">
+                    <legend class="mb-4 text-ui font-semibold text-text">دربارهٔ پروژه</legend>
+                    <div class="flex flex-col gap-5">
+                      {
+                        projectFields.map((field) =>
+                          field.kind === "select" ? (
+                            <Select
+                              id={field.id}
+                              label={field.label}
+                              options={field.options ?? []}
+                              placeholder={field.placeholder}
+                              optional={field.optional}
+                              hint={field.hint}
+                            />
+                          ) : (
+                            <FormField
+                              id={field.id}
+                              label={field.label}
+                              type={field.inputType ?? "text"}
+                              placeholder={field.placeholder}
+                              hint={field.hint}
+                              optional={field.optional}
+                              autocomplete={field.autocomplete}
+                              inputmode={field.inputmode}
+                              maxlength={field.maxlength}
+                              multiline={field.kind === "textarea"}
+                            />
+                          ),
+                        )
+                      }
+                    </div>
+                  </fieldset>
+                </section>
               </div>
 
               <div class="mt-8">
@@ -346,12 +385,12 @@ const [step] = JOURNEY_STEPS;
                   disabled
                   class="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-[4px] bg-primary px-6 font-display text-ui font-medium text-on-primary transition-colors duration-150 hover:bg-primary-hover active:bg-primary-active disabled:cursor-not-allowed disabled:opacity-45"
                 >
-                  ثبت درخواست بررسی
+                  ثبت درخواست پروژه
                 </button>
               </div>
 
               <p class="mt-6 text-caption text-text-faint">
-                بررسی اولیه رایگان است. اطلاعات شما فقط برای همین بررسی استفاده می‌شود.{" "}
+                گفت‌وگوی اولیه رایگان است. اطلاعات شما فقط برای بررسی همین درخواست استفاده می‌شود.{" "}
                 <a href="/privacy" class="text-link">سیاست حفظ حریم خصوصی</a>
               </p>
             </form>
@@ -359,7 +398,7 @@ const [step] = JOURNEY_STEPS;
             <noscript>
               <div class="mt-6 rounded-[4px] border border-line bg-surface-soft p-4">
                 <p class="text-body text-text-muted">
-                  برای ثبت درخواست بررسی، جاوااسکریپت لازم است. می‌توانید مستقیم تماس بگیرید:
+                  برای ثبت درخواست پروژه، جاوااسکریپت لازم است. می‌توانید مستقیم تماس بگیرید:
                 </p>
                 <div class="mt-2 flex flex-wrap gap-x-5 gap-y-1">
                   <ChannelLink icon="phone" label={CONTACT.phone} value="تماس" href={CONTACT.phoneHref} />

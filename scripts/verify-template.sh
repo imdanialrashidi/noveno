@@ -26,7 +26,7 @@ for skill in .dsh/skills/*/SKILL.md; do
   [[ "$name" == "$dir" ]] || bad "$skill frontmatter name does not match its directory."
 done
 
-for required in quick-fix spec build verify review test-design ship; do
+for required in quick-fix spec build verify review test-design production ship; do
   [[ -f ".dsh/skills/$required/SKILL.md" ]] || bad ".dsh/skills/$required/SKILL.md is missing."
 done
 

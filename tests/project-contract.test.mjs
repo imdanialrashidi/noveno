@@ -131,6 +131,18 @@ test("red: a DSH skill with missing description is rejected", () => {
   buildFixture();
 });
 
+test("red: a missing production skill is rejected", () => {
+  fs.rmSync(path.join(fixtureRoot, ".dsh", "skills", "production"), { recursive: true, force: true });
+  const errors = checkProjectContract(fixtureRoot);
+  assert.ok(
+    errors.some(
+      (error) => error.includes(".dsh/skills/production") && error.includes("missing core workflow skill"),
+    ),
+    `expected missing-production failure, got: ${JSON.stringify(errors)}`,
+  );
+  buildFixture();
+});
+
 test("red: a legacy omp workflow path is rejected", () => {
   fs.mkdirSync(path.join(fixtureRoot, ".omp"), { recursive: true });
   writeFixtureFile(".omp/config.yml", "legacy: true\n");
@@ -186,13 +198,12 @@ test("red: README missing required map markers is rejected", () => {
   buildFixture();
 });
 
-test("red: spec with unannotated /insights is rejected (route history)", () => {
-  const spec = fs.readFileSync(path.join(fixtureRoot, "docs", "Noveno_Website_Master_Spec.md"), "utf8");
-  writeFixtureFile("docs/Noveno_Website_Master_Spec.md", spec + "\n/insights-unannotated\n");
+test("red: a missing business reference document is rejected", () => {
+  fs.rmSync(path.join(fixtureRoot, "docs", "Noveno-DNA-v3.0-FA.md"));
   const errors = checkProjectContract(fixtureRoot);
   assert.ok(
-    errors.some((e) => e.includes("mentions /insights without the rename annotation")),
-    `expected route-history failure, got: ${JSON.stringify(errors)}`,
+    errors.some((e) => e.includes("docs/Noveno-DNA-v3.0-FA.md: missing")),
+    `expected missing reference failure, got: ${JSON.stringify(errors)}`,
   );
   buildFixture();
 });

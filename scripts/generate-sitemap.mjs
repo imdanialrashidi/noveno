@@ -27,6 +27,7 @@ import YAML from "yaml";
 import { FALLBACK_SITE_ORIGIN } from "./lib/site-origin.mjs";
 import { parseFrontmatterFile } from "./lib/published-scan.mjs";
 import { staticRoutes } from "./lib/route-inventory.mjs";
+import { SERVICE_PAGES } from "../src/data/services.ts";
 
 const ROOT = new URL("..", import.meta.url).pathname;
 const SITE = process.env.PUBLIC_APP_URL ?? FALLBACK_SITE_ORIGIN;
@@ -75,7 +76,18 @@ function main() {
       lastmod: isoDate(data.updated_at ?? data.published_at),
     }));
 
-  const urls = [...STATIC_ROUTES.map((r) => ({ ...r, lastmod: STATIC_LASTMOD })), ...work, ...blog];
+  const servicePages = SERVICE_PAGES.map((page) => ({
+    path: `/services/${page.slug}`,
+    changefreq: "monthly",
+    priority: "0.8",
+    lastmod: STATIC_LASTMOD,
+  }));
+  const urls = [
+    ...STATIC_ROUTES.map((r) => ({ ...r, lastmod: STATIC_LASTMOD })),
+    ...servicePages,
+    ...work,
+    ...blog,
+  ];
 
   const lines = [
     '<?xml version="1.0" encoding="UTF-8"?>',

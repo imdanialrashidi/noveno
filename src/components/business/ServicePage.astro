@@ -1,0 +1,291 @@
+---
+import { getCollection } from "astro:content";
+import PageLayout from "../../layouts/PageLayout.astro";
+import PageHero from "../layout/PageHero.astro";
+import SectionHeader from "../layout/SectionHeader.astro";
+import CTASection from "../layout/CTASection.astro";
+import FAQItem from "../ui/FAQItem.astro";
+import Button from "../ui/Button.astro";
+import ArrowLink from "../ui/ArrowLink.astro";
+import WorkCard from "./WorkCard.astro";
+import PriceRow from "./PriceRow.astro";
+import { exchangeRateNote, packageById, type PricingDisplay } from "../../data/pricing";
+import type { ServicePageData } from "../../data/services";
+import { publishedWork } from "../../data/published";
+import { previewFor } from "../../data/work-previews";
+import { toFaDigits } from "../../data/site";
+
+interface Props {
+  service: ServicePageData;
+  pricing: PricingDisplay;
+}
+
+const { service, pricing } = Astro.props;
+const allWork = publishedWork(await getCollection("work"));
+const evidence = service.evidence
+  .map((slug) => allWork.find((entry) => entry.id === slug))
+  .filter((entry): entry is NonNullable<typeof entry> => Boolean(entry))
+  .slice(0, 3);
+const packages = service.packageIds
+  .map((id) => packageById(id))
+  .filter((pkg): pkg is NonNullable<typeof pkg> => Boolean(pkg));
+
+const site = Astro.site ?? new URL("https://noveno.ir/");
+const origin = site.toString().replace(/\/$/, "");
+const serviceLd = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "Service",
+  name: service.title,
+  description: service.metaDescription,
+  serviceType: service.name,
+  provider: {
+    "@type": "Organization",
+    name: "نوونو",
+    url: origin,
+  },
+  areaServed: { "@type": "Country", name: "Iran" },
+  url: `${origin}/services/${service.slug}`,
+});
+const breadcrumbLd = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "نوونو", item: `${origin}/` },
+    { "@type": "ListItem", position: 2, name: "راهکارها", item: `${origin}/services` },
+    {
+      "@type": "ListItem",
+      position: 3,
+      name: service.name,
+      item: `${origin}/services/${service.slug}`,
+    },
+  ],
+});
+const faqLd =
+  service.faq.length > 0
+    ? JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: service.faq.map((item) => ({
+          "@type": "Question",
+          name: item.q,
+          acceptedAnswer: { "@type": "Answer", text: item.a },
+        })),
+      })
+    : null;
+---
+
+<PageLayout
+  title={service.metaTitle}
+  description={service.metaDescription}
+  path={`/services/${service.slug}`}
+  ogImage="/og.png"
+  ogImageAlt={`${service.title} | نوونو`}
+>
+  <script slot="head" type="application/ld+json" set:html={serviceLd} />
+  <script slot="head" type="application/ld+json" set:html={breadcrumbLd} />
+  {faqLd && <script slot="head" type="application/ld+json" set:html={faqLd} />}
+
+  <nav aria-label="مسیر صفحه" class="border-b border-line">
+    <div class="mx-auto max-w-[1200px] px-5 py-3 sm:px-8">
+      <ol class="flex flex-wrap items-center gap-1.5 text-meta text-text-faint">
+        <li>
+          <a
+            href="/"
+            class="inline-flex min-h-6 items-center rounded-[2px] transition-colors hover:text-text-action"
+            >نوونو</a
+          >
+        </li>
+        <li aria-hidden="true">/</li>
+        <li>
+          <a
+            href="/services/"
+            class="inline-flex min-h-6 items-center rounded-[2px] transition-colors hover:text-text-action"
+            >راهکارها</a
+          >
+        </li>
+        <li aria-hidden="true">/</li>
+        <li aria-current="page" class="text-text-muted">{service.name}</li>
+      </ol>
+    </div>
+  </nav>
+
+  <PageHero
+    id={`service-${service.slug}-title`}
+    eyebrow={service.eyebrow}
+    title={service.title}
+    lead={service.lead}
+  >
+    <div class="mt-8 flex flex-wrap gap-4">
+      <Button
+        href={`/audit?service=${service.service}`}
+        size="lg"
+        data={{
+          "data-event": "primary_cta_click",
+          "data-event-payload": JSON.stringify({ section: `service-${service.slug}` }),
+        }}>درخواست این پروژه</Button
+      >
+      <Button href="#evidence" variant="secondary" size="lg">دیدن نمونه‌های مرتبط</Button>
+    </div>
+  </PageHero>
+
+  <section class="border-t border-line" aria-labelledby={`${service.slug}-problem-title`}>
+    <div class="mx-auto max-w-[1200px] px-5 py-14 sm:px-8 lg:py-20">
+      <SectionHeader
+        id={`${service.slug}-problem-title`}
+        kicker="مسئله"
+        title="چه چیزی معمولاً کار را متوقف می‌کند؟"
+      />
+      <ol class="grid gap-x-10 gap-y-8 sm:grid-cols-3">
+        {
+          service.problems.map((item, index) => (
+            <li class="border-t-2 border-line pt-5">
+              <span class="editorial-num" aria-hidden="true">
+                {toFaDigits(String(index + 1).padStart(2, "0"))}
+              </span>
+              <h3 class="mt-3 text-h3 text-text">{item.title}</h3>
+              <p class="mt-2 text-body text-text-muted">{item.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="border-t border-line" aria-labelledby={`${service.slug}-solution-title`}>
+    <div class="mx-auto grid max-w-[1200px] gap-10 px-5 py-14 sm:px-8 lg:grid-cols-12 lg:gap-16 lg:py-20">
+      <div class="lg:col-span-5">
+        <h2 id={`${service.slug}-solution-title`} class="text-h2 text-text">{service.solutionTitle}</h2>
+        <p class="mt-6 text-lead text-text-muted">{service.solution}</p>
+        <div class="mt-6">
+          <ArrowLink href="/process" label="دیدن فرآیند همکاری" />
+        </div>
+      </div>
+      <div class="lg:col-span-7">
+        <h3 class="mb-4 text-ui font-semibold text-text">تحویل‌شدنی‌های این مسیر</h3>
+        <ul class="flex flex-col border-t border-line">
+          {
+            service.deliverables.map((item) => (
+              <li class="flex items-start gap-3 border-b border-line py-3.5 text-body text-text">
+                <span class="mt-3 h-1.5 w-1.5 flex-none rounded-[1px] bg-primary" aria-hidden="true" />
+                {item}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section
+    id="evidence"
+    class="scroll-mt-24 border-t border-line"
+    aria-labelledby={`${service.slug}-evidence-title`}
+  >
+    <div class="mx-auto max-w-[1200px] px-5 py-14 sm:px-8 lg:py-20">
+      <SectionHeader
+        id={`${service.slug}-evidence-title`}
+        kicker="نمونه‌ها"
+        title="کارهای مرتبط"
+        lead={service.evidenceNote}
+      />
+      {
+        evidence.length > 0 ? (
+          <div class="flex flex-col">
+            {evidence.map((entry, index) => (
+              <WorkCard
+                kind={entry.data.type}
+                title={entry.data.title}
+                summary={entry.data.summary}
+                meta={entry.data.industry}
+                href={`/work/${entry.id}`}
+                engagement={entry.data.type === "concept" ? undefined : entry.data.engagement}
+                preview={previewFor(entry.id)}
+                featured={index === 0}
+                flip={index % 2 === 1}
+              />
+            ))}
+            <div class="border-t border-line pt-6">
+              <Button href="/work" variant="secondary">
+                همه نمونه‌کارها
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <p class="border-t border-line pt-6 text-body text-text-muted">
+            نمونهٔ مرتبطی در این حوزه منتشر نشده است؛{" "}
+            <a href="/work" class="text-link">
+              فهرست کامل کارها
+            </a>{" "}
+            را ببینید.
+          </p>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="border-t border-line" aria-labelledby={`${service.slug}-pricing-title`}>
+    <div class="mx-auto max-w-[1200px] px-5 py-14 sm:px-8 lg:py-20">
+      <SectionHeader
+        id={`${service.slug}-pricing-title`}
+        kicker="قیمت"
+        title="محدودهٔ قیمت برای این مسیر"
+        lead="قیمت‌ها پایه هستند و دامنهٔ دقیق پس از بررسی مشخص می‌شود. برای دیدن همهٔ بسته‌ها و شرایط پرداخت به صفحهٔ قیمت‌ها بروید."
+      />
+      <div class="border-b border-line">
+        {packages.map((pkg) => <PriceRow pkg={pkg} display={pricing} showScope />)}
+      </div>
+      <p class="mt-6 max-w-3xl text-meta text-text-faint">{exchangeRateNote(pricing)}</p>
+      <div class="mt-6">
+        <ArrowLink href="/pricing" label="دیدن همهٔ قیمت‌ها و بسته‌های ماهانه" />
+      </div>
+    </div>
+  </section>
+
+  <section class="border-t border-line" aria-labelledby={`${service.slug}-steps-title`}>
+    <div class="mx-auto max-w-[1200px] px-5 py-14 sm:px-8 lg:py-20">
+      <SectionHeader
+        id={`${service.slug}-steps-title`}
+        kicker="شروع همکاری"
+        title="از اینجا چطور شروع می‌کنیم؟"
+      />
+      <ol class="grid gap-8 lg:grid-cols-3">
+        {
+          service.steps.map((step, index) => (
+            <li class="border-t border-line pt-5">
+              <span class="editorial-num" aria-hidden="true">
+                {toFaDigits(String(index + 1).padStart(2, "0"))}
+              </span>
+              <h3 class="mt-3 text-ui font-semibold text-text">{step.title}</h3>
+              <p class="mt-2 text-body text-text-muted">{step.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  {
+    service.faq.length > 0 && (
+      <section class="border-t border-line" aria-labelledby={`${service.slug}-faq-title`}>
+        <div class="mx-auto grid max-w-[1200px] gap-10 px-5 py-14 sm:px-8 lg:grid-cols-12 lg:gap-16 lg:py-20">
+          <div class="lg:col-span-4">
+            <SectionHeader id={`${service.slug}-faq-title`} kicker="پرسش‌ها" title="پرسش‌های رایج این مسیر" />
+          </div>
+          <div class="lg:col-span-8">
+            <div class="border-t border-line">
+              {service.faq.map((item, index) => (
+                <FAQItem question={item.q} answer={item.a} open={index === 0} />
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <CTASection
+    title={`دربارهٔ پروژهٔ «${service.name}» صحبت کنیم.`}
+    support="فرم کوتاه پروژه را پر کنید. اگر همکاری مناسب باشد، برای گفت‌وگوی کوتاه تماس می‌گیریم."
+    primaryHref={`/audit?service=${service.service}`}
+  />
+</PageLayout>

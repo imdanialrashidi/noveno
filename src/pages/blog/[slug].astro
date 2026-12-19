@@ -1,6 +1,6 @@
 ---
 /**
- * Blog article page (/blog/[slug]) — the reading surface.
+ * Blog article page (/blog/[slug])، the reading surface.
  * - Exceptionally readable Persian: RTL, ~70ch measure, strong heading
  *   rhythm, blockquotes, lists, tables, figures, captions.
  * - SEO: unique title/description, canonical (optional override),
@@ -13,7 +13,7 @@
  *   internal recommendations only ever point at published entries.
  *
  * Canonical URL: /blog/[slug]. The former /insights/[slug] URLs are
- * permanently redirected here (public/_redirects) — exactly one
+ * permanently redirected here (public/_redirects)، exactly one
  * canonical article URL exists.
  */
 
@@ -53,7 +53,7 @@ const ogImage = data.ogImage ?? `/og/blog/${entry.id}.png`;
 const related = relatedEntries(all, entry, 2);
 const { older, newer } = neighbours(all, entry);
 
-/* Cover — a real product surface resolved through the content-hashed image
+/* Cover، a real product surface resolved through the content-hashed image
    manifest (never a hand-written /images/... path). Unknown keys degrade to
    the blog's normal typographic article. */
 const heroDims = heroImageDims(data.heroImage);
@@ -70,7 +70,7 @@ const pageTitle = `${data.title} | نوونو`;
 const publishedIso = data.published_at.toISOString();
 const updatedIso = data.updated_at?.toISOString();
 
-/* BreadcrumbList — truthful hierarchy for the blog section. */
+/* BreadcrumbList، truthful hierarchy for the blog section. */
 const breadcrumbJsonLd = JSON.stringify({
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
@@ -81,7 +81,7 @@ const breadcrumbJsonLd = JSON.stringify({
   ],
 });
 
-/* Article schema — only real fields: title, dates, author (default = the
+/* Article schema، only real fields: title, dates, author (default = the
    truthful publisher), publisher identity, description. No ratings,
    no invented metrics, no fake reviewers. */
 const articleJsonLd = JSON.stringify({
@@ -167,7 +167,7 @@ const readingLabel = `${toFaDigits(readingMinutes(entry.body ?? ""))} دقیقه
         >
           {data.category}
         </a>
-        <span class="text-meta text-text-faint">— {formatFaDate(data.published_at)}</span>
+        <span class="text-meta text-text-faint">· {formatFaDate(data.published_at)}</span>
         <span class="text-meta text-text-faint">· {readingLabel}</span>
       </div>
       <h1 id="article-title" class="mt-6 max-w-3xl text-h1-page text-text">{data.title}</h1>
@@ -176,14 +176,14 @@ const readingLabel = `${toFaDigits(readingMinutes(entry.body ?? ""))} دقیقه
         نوشتهٔ {data.author}
         {
           updatedIso && (
-            <span class="text-text-faint"> — آخرین بازبینی: {formatFaDate(data.updated_at as Date)}</span>
+            <span class="text-text-faint"> · آخرین بازبینی: {formatFaDate(data.updated_at as Date)}</span>
           )
         }
       </p>
     </div>
   </header>
 
-  <!-- Article body — the reading surface -->
+  <!-- Article body، the reading surface -->
   <section class="border-t border-line" aria-label="متن نوشته">
     <div class="mx-auto max-w-[1200px] px-5 py-10 sm:px-8 lg:py-14">
       <article class="article-prose mx-auto">
@@ -278,7 +278,7 @@ const readingLabel = `${toFaDigits(readingMinutes(entry.body ?? ""))} دقیقه
           <div class="mt-2 flex flex-col gap-3 border-t border-line pt-6">
             <p class="text-ui font-medium text-text">این نوشته به درد کسب‌وکار شما خورد؟</p>
             <p class="text-body text-text-muted measure-prose">
-              قدم بعدی بررسی مسیر جذب است: چند سؤال کوتاه تا تصویر دقیق‌تری از وضعیت فعلی داشته باشیم.
+              قدم بعدی بررسی پروژه است: چند مورد کوتاه تا تصویر دقیق‌تری از مسئله و محدوده داشته باشیم.
             </p>
             <div class="flex flex-wrap items-center gap-4">
               <Button
@@ -286,7 +286,7 @@ const readingLabel = `${toFaDigits(readingMinutes(entry.body ?? ""))} دقیقه
                 data={{
                   "data-event": "primary_cta_click",
                   "data-event-payload": '{"section":"blog-article"}',
-                }}>درخواست بررسی مسیر جذب</Button
+                }}>درخواست بررسی پروژه</Button
               >
               <Button href="/services" variant="secondary">دیدن خدمات</Button>
             </div>

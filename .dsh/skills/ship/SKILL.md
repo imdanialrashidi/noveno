@@ -6,7 +6,7 @@ whenToUse: "The acceptance contract is proven and the user explicitly asked for 
 
 # Ship
 
-Ship is the project-specific delivery step. It does not add product scope, create per-task branches, write to `main`, merge, release, deploy, publish packages, or mutate production.
+Ship is the project-specific delivery step. It does not add product scope, create per-task branches, write to `main`, merge, release, deploy, publish packages, or mutate production. Use `/production` for a launch-readiness or hardening assessment rather than PR delivery.
 
 ## Before delivering
 
@@ -15,10 +15,10 @@ Ship is the project-specific delivery step. It does not add product scope, creat
 3. Inspect the full working-tree diff and reconstruct the acceptance criteria.
 4. Reject readiness if accepted functionality is stubbed, display-only, backed by fake persistence, or lacks required proof.
 5. Confirm no secret, private specification, generated artifact, debug bypass, unrelated change, or accidental workflow-policy modification is included.
-6. For meaningful user-facing changes, require real browser/runtime evidence for the critical journey when the application can run safely. For material visual work, require named desktop, mobile, and demanding-state evidence and the hard gates in `docs/DESIGN.md`. Mark unobserved appearance criteria `UNPROVEN`.
-7. Require an independent evidence-focused pass for non-trivial user-facing, cross-module, production-bug, or material-regression changes, and for all High-risk changes. Use `/review` with a fresh-context `subagent` when available; otherwise record independent review as unexecuted. No unresolved `BLOCKER`/`MAJOR` finding may remain.
+6. For meaningful user-facing changes, require real browser/runtime evidence for the critical journey when the application can run safely. For material visual work, require named desktop, mobile, and demanding-state evidence and the hard gates in `docs/DESIGN.md`. Mark unobserved appearance criteria `unproven`.
+7. Require an independent evidence-focused pass for non-trivial user-facing, cross-module, production-bug, or material-regression changes, and for all High-risk changes. Use `/review` with a fresh-context `subagent` when available; otherwise record independent review as unexecuted. No unresolved `blocker`/`major` finding may remain.
 8. Run `/verify` and the matching lane from `docs/QUALITY.md`. Low stays lightweight; High requires the full gate (`bash scripts/verify.sh`) and a human owner accountable. Run the full gate again when final readiness requires it.
-9. Map every required criterion to `PASS`, `FAIL`, `UNPROVEN`, or `BLOCKED` with exact evidence. `UNPROVEN` is not ready.
+9. Map every required criterion to `passed`, `failed`, `blocked`, `unproven`, or `unexecuted` with exact evidence. A failed, blocked, unproven, or unexecuted required criterion is not ready.
 10. If an active execution plan exists, update its final evidence and status. Mark or move it complete only when all required criteria are proven.
 
 ## Deliver
@@ -36,12 +36,12 @@ The helper commits only explicit files, pushes only the captured commit to `ai-c
 
 Return:
 
-- verdict: `READY`, `READY WITH KNOWN LIMITATIONS`, or `NOT READY`;
+- verdict: `ready`, `changes required`, or `blocked`;
 - risk tier (`Low` / `Medium` / `High`) with a one-line scope reason;
 - acceptance criterion → evidence/status;
 - exact verification commands actually run and observed results, plus what was not run and why;
 - independent review status and unresolved findings;
 - changed files and verified PR/commit status;
-- known limitations, remaining risks, and explicit `UNPROVEN`/`BLOCKED` items (none means none);
+- known limitations, remaining risks, and explicit `blocked`/`unproven`/`unexecuted` items (none means none);
 - rollback/recovery note where relevant;
 - remaining owner action: review and merge only when approved.

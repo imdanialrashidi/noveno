@@ -21,7 +21,7 @@
       "acceptance": [
         "focus/error journey is scoped",
         "negative state is exercised",
-        "result uses PASS/FAIL/UNPROVEN/BLOCKED"
+        "result uses passed/failed/blocked/unproven/unexecuted"
       ]
     },
     {

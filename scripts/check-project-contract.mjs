@@ -11,13 +11,17 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const SOURCE_DOCS = ["docs/Noveno_Website_Master_Spec.md", "docs/Noveno Business DNA.md"];
+const SOURCE_DOCS = [
+  "docs/Noveno-DNA-v3.0-FA.md",
+  "docs/Noveno-Pricing-USD-IRR-FA.md",
+  "docs/Noveno-Legal-and-Deal-Desk-FA.md",
+];
 
 // Per-document identity requirements and template-placeholder forbiddens.
 // Keep markers durable: they must survive legitimate design and planning edits.
 const DOC_CONTRACTS = {
   "docs/PRODUCT.md": {
-    require: ["Noveno", "Persian", "RTL", "audit", "qualified audit requests"],
+    require: ["Noveno", "Persian", "RTL", "software studio", "qualified project inquiries"],
     forbid: [
       /^- Primary users:\s*$/m,
       /^- Measurable outcome:\s*$/m,
@@ -31,7 +35,7 @@ const DOC_CONTRACTS = {
     forbid: [/^- Runtime\/platform:\s*$/m, /^- Main modules:\s*$/m],
   },
   "docs/PLAN.md": {
-    require: ["Noveno", "audit"],
+    require: ["Noveno", "software studio"],
     forbid: [/^- Product outcome:\s*$/m, /^- Measurable success:\s*$/m],
   },
   "docs/DESIGN.md": {
@@ -98,16 +102,6 @@ function checkDocContract(root, relative, contract) {
   return errors;
 }
 
-function checkSpecRouteHistory(root, relative) {
-  const text = readText(root, relative);
-  const offenders = text
-    .split("\n")
-    .map((line, i) => ({ line, n: i + 1 }))
-    .filter(({ line }) => line.includes("/insights"))
-    .filter(({ line }) => !/(renamed|DESIGN §16|301)/.test(line));
-  return offenders.map(({ n }) => `${relative}:${n} mentions /insights without the rename annotation`);
-}
-
 function checkEnvExample(root) {
   const errors = [];
   let content;
@@ -138,8 +132,18 @@ function checkEnvExample(root) {
 
 // DSH workflow structure: project skills live in .dsh/skills with valid
 // discovery frontmatter, the execution model and delivery helper exist, and
-// no legacy omp or Pi workflow paths remain.
-const DSH_CORE_SKILLS = ["quick-fix", "spec", "build", "verify", "review", "test-design", "ship"];
+// no legacy omp or Pi workflow paths remain. Core skills are the dsh-workflow
+// v0.4 set plus this project's opt-in ship step.
+const DSH_CORE_SKILLS = [
+  "quick-fix",
+  "spec",
+  "build",
+  "verify",
+  "review",
+  "test-design",
+  "production",
+  "ship",
+];
 
 function checkDshWorkflow(root) {
   const errors = [];
@@ -238,7 +242,6 @@ export function checkProjectContract(root) {
   for (const [relative, contract] of Object.entries(DOC_CONTRACTS)) {
     errors.push(...checkDocContract(root, relative, contract));
   }
-  errors.push(...checkSpecRouteHistory(root, "docs/Noveno_Website_Master_Spec.md"));
   errors.push(...checkEnvExample(root));
   errors.push(...checkDshWorkflow(root));
   errors.push(...checkBranding(root));

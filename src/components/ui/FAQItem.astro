@@ -124,13 +124,20 @@ const openAttr = open ? "true" : "false";
   [data-accordion][data-accordion-ready] .accordion-panel {
     grid-template-rows: 0fr;
     opacity: 0;
+    visibility: hidden;
     transition:
       grid-template-rows 250ms var(--ease-standard),
-      opacity 250ms var(--ease-standard);
+      opacity 250ms var(--ease-standard),
+      visibility 0s linear 250ms;
   }
   [data-accordion][data-accordion-ready] .accordion-panel.is-open {
     grid-template-rows: 1fr;
     opacity: 1;
+    visibility: visible;
+    transition:
+      grid-template-rows 250ms var(--ease-standard),
+      opacity 250ms var(--ease-standard),
+      visibility 0s;
   }
   [data-accordion][data-accordion-ready] .accordion-panel > p {
     opacity: 0;

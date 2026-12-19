@@ -31,18 +31,18 @@ vendor, or a profiling dependency when the project has no such tool.
 ## Evidence contract
 
 Report the exact command/route/profile and a before → after table, marking each
-criterion `PASS`, `FAIL`, `UNPROVEN`, or `BLOCKED`. Use the
+criterion `passed`, `failed`, `blocked`, `unproven`, or `unexecuted`. Use the
 accepted project budget when present; otherwise use current Core Web Vitals
 `good` targets at p75 as a provisional reference: LCP ≤ 2.5 s, INP ≤ 200 ms,
 and CLS ≤ 0.1. Label a provisional target as an assumption and ask for a
 confirmed project budget to be recorded. A missing field/RUM
-instrumentation path is `UNPROVEN`, not a passing performance result.
+instrumentation path is `unproven`, not a passing performance result.
 
 Prefer one high-leverage fix supported by the measurement (for example image
 dimensions/compression, render-blocking work, font loading, or an avoidable
 request). Re-measure the same profile after the fix. Do not add speculative
 budgets, caching infrastructure, or a new benchmark framework. If the page or
-required tooling cannot run, report `BLOCKED` with the smallest discriminating
+required tooling cannot run, report `blocked` with the smallest discriminating
 next action.
 
 Reference [web.dev Web Vitals](https://web.dev/articles/vitals) for definitions;

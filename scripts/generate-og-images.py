@@ -62,7 +62,17 @@ def font(name, size):
     return ImageFont.truetype(f"{FONT_DIR}/{name}", size)
 
 
-F_WORD = font("NotoSansArabic-SemiCondensedExtraBold.ttf", 64)
+def latin_font(size):
+    for path in (
+        "/usr/share/fonts/liberation/LiberationSans-Bold.ttf",
+        "/usr/share/fonts/TTF/DejaVuSans-Bold.ttf",
+    ):
+        if os.path.exists(path):
+            return ImageFont.truetype(path, size)
+    return font("NotoSansArabic-SemiCondensedExtraBold.ttf", size)
+
+
+F_WORD = latin_font(64)
 F_KICKER = font("NotoSansArabic-SemiCondensedBold.ttf", 26)
 F_TITLE = font("NotoSansArabic-SemiCondensedExtraBold.ttf", 44)
 F_TITLE_SMALL = font("NotoSansArabic-SemiCondensedExtraBold.ttf", 36)
@@ -211,7 +221,7 @@ def base_card(kicker):
     img = Image.new("RGB", (W, H), CANVAS)
     draw = ImageDraw.Draw(img)
     # NOVENO wordmark — brand geometry top-right (RTL lead), + green square
-    rtl_text(draw, (W - 56, 44), "NOVENO", F_WORD, INK, anchor="ra")
+    draw.text((W - 56, 44), "NOVENO", font=F_WORD, fill=INK, anchor="ra")
     draw.rectangle([W - 56, 44 + 12, W - 56 + 10, 44 + 12 + 10], fill=PRIMARY)
     if kicker:
         rtl_text(draw, (W - 56, 128), kicker, F_KICKER, FAINT, anchor="ra")
@@ -318,7 +328,7 @@ def prune_stale_cards(entries, kind):
             print(f"  pruned stale card: og/{kind}/{name}")
 
 
-PROOF_LABEL = {"case-study": "مطالعه موردی", "project": "پروژه", "concept": "نمونه نمایشی — سناریوی مفهومی"}
+PROOF_LABEL = {"case-study": "مطالعه موردی", "project": "پروژه", "concept": "نمونه نمایشی، سناریوی مفهومی"}
 
 
 def hero_headline():
@@ -334,21 +344,21 @@ def main():
     made = []
 
     # --- homepage / default card: the brand signal-field artwork ---------
-    img, draw = base_card("سیستم جذب مشتری برای کسب‌وکارهای خدماتی")
+    img, draw = base_card("استودیوی مستقل نرم‌افزار")
     signal_panel(draw, 0, 0, 528, H)
     text_column(draw, hero_headline(), None,
-                chip="درخواست بررسی مسیر جذب", start_y=200)
-    footer(draw, "هنر نشانهٔ نوونو — از توجه پراکنده تا سامانهٔ منظم")
+                chip="شروع پروژه", start_y=200)
+    footer(draw, "نوونو، استودیوی مستقل نرم‌افزار")
     img.save(os.path.join(ROOT, "public", "og.png"), "PNG")
     made.append("og.png")
 
     # --- about -------------------------------------------------------------
     img, draw = base_card("درباره نوونو")
     geometry_panel(draw, 0, 0, 400, H, 1)
-    text_column(draw, "چرا نوونو وجود دارد، چه باوری دارد و چه کاری نمی‌کند",
-                "مسئلهٔ کسب‌وکار قبل از فناوری؛ کوچک‌ترین سیستم قابل اعتماد؛ شواهد واقعی بر ادعا.",
-                chip="خواندن دربارهٔ نوونو", start_y=200)
-    footer(draw, "نوونو — سیستم جذب مشتری")
+    text_column(draw, "یک استودیوی مستقل، با مسئولیت مستقیم پروژه",
+                "تمرکز روی آموزش، صنعت و نرم‌افزار اختصاصی؛ محدودهٔ روشن، تحویل مرحله‌ای و مستندات.",
+                chip="دربارهٔ نوونو", start_y=200)
+    footer(draw, "دربارهٔ نوونو")
     img.save(os.path.join(OUT_DIR, "about.png"), "PNG")
     made.append("og/about.png")
 
@@ -357,14 +367,14 @@ def main():
     # Use the first published entry as the cover — no entry is flagged
     # featured, so nothing here should hard-code a work slug.
     featured = entries[0] if entries else None
-    img, draw = base_card("پروژه‌ها و نمونه‌کارها")
+    img, draw = base_card("نمونه‌کارها")
     if featured and featured["shot"]:
         cover_panel(featured["shot"], 528, H, img, draw, 0, 0)
     else:
         geometry_panel(draw, 0, 0, 528, H, 2)
-    text_column(draw, "کارهایی که می‌سازیم — با برچسب صادقانه",
-                "هر کاری یا واقعاً ساخته شده یا صریحاً «نمونه نمایشی» نام دارد.",
-                chip="دیدن پروژه‌ها", start_y=200)
+    text_column(draw, "محصولاتی که ساخته شده و قابل مشاهده است",
+                "Fast English، Kidotalks، ایمن صنعت باتاب و فروشگاه‌های فعال؛ با تفکیک پروژهٔ مشتری از محصول مستقل.",
+                chip="دیدن نمونه‌کارها", start_y=200)
     footer(draw, "کارهای نوونو")
     img.save(os.path.join(OUT_DIR, "work.png"), "PNG")
     made.append("og/work.png")

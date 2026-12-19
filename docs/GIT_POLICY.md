@@ -26,7 +26,7 @@ When the current request asks for PR delivery in a repository whose owner has ad
    For an explicitly related existing PR, append `--pr NUMBER`.
 3. The helper fetches only `main` and `ai-changes` and refuses unpublished/unmerged work. If the remote branch is absent, it uses GitHub's create-only reference API to create exactly `ai-changes` at the captured main commit, then verifies and tracks it. A concurrent creation fails without overwriting that branch. For an existing branch whose previous PR is merged, it synchronizes `main` into the idle `ai-changes` branch without rewriting history. This `main`-to-`ai-changes` synchronization is allowed; merging a PR into `main` is not.
 4. Implement and verify the accepted change with the cheapest faithful checks. A quick fix remains a quick fix: PR delivery alone does not require a plan, subagent, or full suite.
-5. Review the complete diff. Select only this task's changed file paths; preserve unrelated staged/unstaged work. Do not publish a failing, unverified, secret-bearing, or unresolved BLOCKER/MAJOR change.
+5. Review the complete diff. Select only this task's changed file paths; preserve unrelated staged/unstaged work. Do not publish a failing, unverified, secret-bearing, or unresolved blocker/major change.
 6. Put a sanitized outcome, exact executed checks/results, and remaining risks in `.artifacts/deliver-pr.md`. Do not commit this temporary evidence file.
 7. Run:
    `node scripts/deliver-pr.mjs deliver --message "fix: accepted outcome" --title "Accepted outcome" --body-file .artifacts/deliver-pr.md --file <path>...`

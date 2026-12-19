@@ -89,12 +89,19 @@ function fontLoader(fonts) {
               var face = new FontFace(f.family, buffer, {
                 weight: f.weight, style: f.style, display: "swap", unicodeRange: f.range
               });
-              return face.load().then(function (loaded) { document.fonts.add(loaded); });
+              return face.load().catch(function () { return null; });
             })
-            .catch(function () {});
-        })).finally(function () { clearTimeout(timer); });
+            .catch(function () { return null; });
+        })).then(function (loaded) {
+          loaded.forEach(function (face) { if (face) document.fonts.add(face); });
+        }).finally(function () { clearTimeout(timer); });
       }
-      load();
+      function schedule() {
+        if ("requestIdleCallback" in window) requestIdleCallback(load, { timeout: 1500 });
+        else setTimeout(load, 0);
+      }
+      if (document.readyState === "complete") schedule();
+      else window.addEventListener("load", schedule, { once: true });
     })();
   </script>`;
 }

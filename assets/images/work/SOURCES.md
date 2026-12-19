@@ -6,16 +6,15 @@
 | ------------------------------- | ------------------------------------------------------------------------------------------ |
 | `mobile-khorsandi-hero.webp`    | `mobilekhorsandi.ir` — اسکرین‌شات مالک (اکتبر ۲۰۲۶، ۱۹۲۰×۹۳۶ → کراپ ۱۶:۱۰)                 |
 | `elsa-hamrah-hero.webp`         | https://elsahamrah.com/                                                                    |
-| `php-ielts-house-hero.webp`     | https://phpieltshouse.ir/                                                                  |
 | `isbatab-hero.webp`             | https://isbatab.ir/                                                                        |
 | `study-hero.webp`               | https://study.danialrashidi.ir/                                                            |
 | `gym-log-hero.webp`             | `gym-log.danialrashidi.ir` — اسکرین‌شات مالک (اکتبر ۲۰۲۶، ۱۹۲۰×۱۰۸۰ → کراپ ۱۶:۱۰ راست‌چین) |
-| `kidotalks-hero.webp`           | https://kidotalks.ir/ — headless Chrome (نوامبر ۲۰۲۶، ۲۸۸۰×۱۸۰۰ → ۱۴۴۰×۹۰۰)                |
-| `fastenglish-podcast-hero.webp` | https://fastenglishpodcast.ir/ — headless Chrome (نوامبر ۲۰۲۶، ۲۸۸۰×۱۸۰۰ → ۱۴۴۰×۹۰۰)       |
+| `kidotalks-hero.webp`           | https://kidotalks.ir/ — headless Chrome (دسامبر ۲۰۲۶، ۲۸۸۰×۱۸۰۰ → ۱۴۴۰×۹۰۰)                |
+| `fastenglish-podcast-hero.webp` | https://fastenglishpodcast.ir/ — headless Chrome (دسامبر ۲۰۲۶، ۲۸۸۰×۱۸۰۰ → ۱۴۴۰×۹۰۰)       |
 
-اسکرین‌شات‌های چهار سایت `elsahamrah.com`، `phpieltshouse.ir`، `isbatab.ir` و `study.danialrashidi.ir` از مسیر عمومی `https://image.thum.io/` با حالت wait و noanimate گرفته شده‌اند و با `scripts/refresh-portfolio-previews.sh` تازه‌سازی می‌شوند.
+اسکرین‌شات‌های سه سایت `elsahamrah.com`، `isbatab.ir` و `study.danialrashidi.ir` از مسیر عمومی `https://image.thum.io/` با حالت wait و noanimate گرفته شده‌اند و با `scripts/refresh-portfolio-previews.sh` تازه‌سازی می‌شوند.
 
-دو تصویر `kidotalks-hero` و `fastenglish-podcast-hero` با headless Chrome در مقیاس ۲× ثبت شده‌اند و با ffmpeg به ۱۴۴۰×۹۰۰ و ۷۲۰×۴۵۰ و WebP کیفیت ۸۲ تبدیل شده‌اند:
+دو تصویر `kidotalks-hero` و `fastenglish-podcast-hero` در دسامبر ۲۰۲۶ (پس از بازطراحی سایت‌ها) با headless Chrome در مقیاس ۲× دوباره ثبت شده‌اند و با ffmpeg به ۱۴۴۰×۹۰۰ و ۷۲۰×۴۵۰ و WebP کیفیت ۸۲ تبدیل شده‌اند:
 
 ```bash
 google-chrome-stable --headless=new --disable-gpu --hide-scrollbars \

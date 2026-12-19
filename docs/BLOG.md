@@ -146,7 +146,7 @@ analytics attributes — no new vendor, no new event vocabulary:
 
 ```html
 <a href="/audit" data-event="primary_cta_click" data-event-payload='{"section":"blog-article-diagnosis"}'
-  >درخواست بررسی مسیر جذب</a
+  >درخواست بررسی پروژه</a
 >
 ```
 

@@ -33,7 +33,7 @@ export function previewFor(id: string): WorkPreview {
       type: "image",
       src: imageUrl("work/mobile-khorsandi-hero.webp"),
       srcset: webpSrcset("mobile-khorsandi-hero"),
-      alt: "اسکرین‌شات صفحه‌ی اصلی فروشگاه موبایل خورسندی — هدر آبی، بنر فروشگاه و دسته‌بندی لوازم جانبی",
+      alt: "اسکرین‌شات صفحهٔ اصلی فروشگاه موبایل خورسندی، هدر آبی، بنر فروشگاه و دسته‌بندی لوازم جانبی",
     };
   }
 
@@ -42,16 +42,7 @@ export function previewFor(id: string): WorkPreview {
       type: "image",
       src: imageUrl("work/elsa-hamrah-hero.webp"),
       srcset: webpSrcset("elsa-hamrah-hero"),
-      alt: "اسکرین‌شات صفحه‌ی اصلی فروشگاه السا همراه — بنر ساعت هوشمند و پیشنهاد لحظه‌ای",
-    };
-  }
-
-  if (id === "php-ielts-house") {
-    return {
-      type: "image",
-      src: imageUrl("work/php-ielts-house-hero.webp"),
-      srcset: webpSrcset("php-ielts-house-hero"),
-      alt: "اسکرین‌شات صفحه‌ی اصلی خانه‌ی آیلتس PHP — معرفی دوره‌ها",
+      alt: "اسکرین‌شات صفحهٔ اصلی فروشگاه السا همراه، بنر ساعت هوشمند و پیشنهاد لحظه‌ای",
     };
   }
 
@@ -60,7 +51,7 @@ export function previewFor(id: string): WorkPreview {
       type: "image",
       src: imageUrl("work/isbatab-hero.webp"),
       srcset: webpSrcset("isbatab-hero"),
-      alt: "اسکرین‌شات صفحه‌ی اصلی ایمن صنعت باتاب — معرفی خدمات HSE",
+      alt: "اسکرین‌شات صفحهٔ اصلی ایمن صنعت باتاب، معرفی خدمات HSE",
     };
   }
 
@@ -69,7 +60,7 @@ export function previewFor(id: string): WorkPreview {
       type: "image",
       src: imageUrl("work/study-hero.webp"),
       srcset: webpSrcset("study-hero"),
-      alt: "اسکرین‌شات صفحه‌ی اصلی مرکز مطالعه‌ی دانیال رشیدی — وب‌سایت‌هایی که درس‌های سخت را ساده می‌کنند",
+      alt: "اسکرین‌شات صفحهٔ اصلی مرکز مطالعه‌ی دانیال رشیدی، وب‌سایت‌هایی که درس‌های سخت را ساده می‌کنند",
     };
   }
 
@@ -78,7 +69,7 @@ export function previewFor(id: string): WorkPreview {
       type: "image",
       src: imageUrl("work/gym-log-hero.webp"),
       srcset: webpSrcset("gym-log-hero"),
-      alt: "اسکرین‌شات صفحه‌ی اصلی Gym Log — عنوان «باشگاه، بدون دفترچه» کنار پیش‌نمایش رابط تمرین و دکمه‌ی دانلود APK",
+      alt: "اسکرین‌شات صفحهٔ اصلی Gym Log، عنوان «باشگاه، بدون دفترچه» کنار پیش‌نمایش رابط تمرین و دکمه‌ی دانلود APK",
     };
   }
 
@@ -87,7 +78,7 @@ export function previewFor(id: string): WorkPreview {
       type: "image",
       src: imageUrl("work/kidotalks-hero.webp"),
       srcset: webpSrcset("kidotalks-hero"),
-      alt: "اسکرین‌شات صفحه‌ی اصلی Kidotalks — عنوان «یک ویدیو، یک تمرین، یک کلمه‌ی تازه» کنار نمای واقعی درس و دکمه‌ی ساخت حساب",
+      alt: "اسکرین‌شات صفحهٔ اصلی Kidotalks، عنوان «انگلیسی برای کودکان با قصه و انیمیشن» کنار تصویر روباه با هدفون و کتاب، و نوار انیمیشن، قصه‌های صوتی، فلش‌کارت و گزارش پیشرفت",
     };
   }
 
@@ -96,7 +87,7 @@ export function previewFor(id: string): WorkPreview {
       type: "image",
       src: imageUrl("work/fastenglish-podcast-hero.webp"),
       srcset: webpSrcset("fastenglish-podcast-hero"),
-      alt: "اسکرین‌شات صفحه‌ی اصلی Fast English — عنوان «تنها پادکست استاندارد یادگیری زبان انگلیسی» و آمار کاربران روی پس‌زمینه‌ی تیره",
+      alt: "اسکرین‌شات صفحهٔ اصلی Fast English، عنوان «تنها پادکست استاندارد یادگیری زبان انگلیسی» کنار تصویر نوار کاست و قیمت اشتراک ۳۰ روزه روی پس‌زمینه‌ی تیره",
     };
   }
 
@@ -105,7 +96,7 @@ export function previewFor(id: string): WorkPreview {
     type: "concept",
     layout: isClinic ? "form" : "course",
     scenario: isClinic
-      ? "شماتیک صفحهٔ فرود کلینیک نمونه: پیام خدمت، دکمهٔ اقدام و فرم ثبت درخواست — سناریوی مفهومی"
-      : "شماتیک صفحهٔ دورهٔ آموزشگاه نمونه: معرفی دوره و فرم درخواست ثبت‌نام — سناریوی مفهومی",
+      ? "شماتیک صفحهٔ فرود کلینیک نمونه: پیام خدمت، دکمهٔ اقدام و فرم ثبت درخواست، سناریوی مفهومی"
+      : "شماتیک صفحهٔ دورهٔ آموزشگاه نمونه: معرفی دوره و فرم درخواست ثبت‌نام، سناریوی مفهومی",
   };
 }

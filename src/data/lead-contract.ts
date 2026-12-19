@@ -1,17 +1,11 @@
 /**
- * Lead contract — the single deep module behind the audit lead's identity.
- *
- * One interface owns what the other candidates kept in two or three copies:
- * option ids + Persian labels, length caps, enum whitelists, digit/email
- * normalization, client UX validation keys, and delivery-safe rendering
- * (labelOf + safeText + leadRows). Client UX checks, the server gate, the
- * draft summary, and both delivery adapters all call into this module —
- * nothing outside it enumerates an option list or strips markup by hand.
- *
- * Environment-agnostic on purpose: pure TypeScript, no DOM, no fetch, no
- * Node/Workers imports — safe for the browser bundle, Pages Functions,
- * and node --test suites alike.
+ * Project inquiry contract — the single shared module for option ids,
+ * Persian labels, limits, digits/phone normalization and delivery-safe
+ * rendering. Pure TypeScript (no DOM/fetch/Node imports) so pages, client
+ * scripts and node tests exercise the same vocabulary.
  */
+
+import { SERVICE_OPTIONS } from "./service-catalog.ts";
 
 export interface AuditOption {
   id: string;
@@ -20,55 +14,37 @@ export interface AuditOption {
 
 export const AUDIT_OPTIONS = {
   industry: [
-    { id: "salon_beauty", label: "آرایشگاه و زیبایی" },
-    { id: "restaurant_cafe", label: "رستوران و کافه" },
-    { id: "clinic_health", label: "کلینیک و خدمات درمانی" },
-    { id: "education", label: "آموزشگاه و آموزش" },
-    { id: "real_estate", label: "املاک" },
-    { id: "consulting_professional", label: "مشاوره و خدمات تخصصی" },
-    { id: "retail_shop", label: "فروشگاه و خرده‌فروشی" },
-    { id: "auto_services", label: "خدمات خودرو" },
-    { id: "fitness_sports", label: "ورزش و تناسب اندام" },
-    { id: "manufacturing_craft", label: "تولیدی و صنفی" },
+    { id: "education", label: "آموزشگاه، نشر یا محصول آموزشی" },
+    { id: "industrial", label: "تولید، صنعت یا پخش" },
+    { id: "wholesale_b2b", label: "عمده‌فروشی و B2B" },
+    { id: "ecommerce", label: "فروشگاه اینترنتی" },
+    { id: "services", label: "خدمات تخصصی" },
+    { id: "agency", label: "آژانس یا تیم بازاریابی" },
+    { id: "technology", label: "شرکت فناوری یا محصول نرم‌افزاری" },
     { id: "other", label: "سایر" },
   ],
-  channels: [
-    { id: "instagram", label: "اینستاگرام" },
-    { id: "google", label: "گوگل" },
-    { id: "advertising", label: "تبلیغات" },
-    { id: "referral", label: "معرفی مشتریان قبلی" },
-    { id: "in_person", label: "مراجعه حضوری" },
-    { id: "website", label: "وب‌سایت" },
-    { id: "other", label: "سایر" },
+  needs: SERVICE_OPTIONS,
+  scope: [
+    { id: "discovery_only", label: "فقط تحلیل و طراحی راهکار" },
+    { id: "new_product", label: "ساخت محصول یا سامانهٔ جدید" },
+    { id: "redesign", label: "بازطراحی یا بهبود محصول موجود" },
+    { id: "add_module", label: "افزودن ماژول یا اتصال به محصول موجود" },
+    { id: "ongoing", label: "پشتیبانی و بهبود مستمر" },
+    { id: "not_sure", label: "هنوز مشخص نیست" },
   ],
-  problems: [
-    { id: "low_requests", label: "بازدید یا دیده‌شدن داریم ولی درخواست کم است" },
-    { id: "scattered_lost", label: "درخواست‌ها پراکنده‌اند یا گم می‌شوند" },
-    { id: "no_website", label: "وب‌سایت یا صفحه نداریم" },
-    { id: "website_unclear", label: "وب‌سایت داریم ولی عملکردش مشخص نیست" },
-    { id: "weak_followup", label: "پیگیری درخواست‌ها ضعیف است" },
-    { id: "unknown_channels", label: "نمی‌دانیم کدام کانال نتیجه می‌دهد" },
-    { id: "not_sure", label: "مطمئن نیستیم مشکل دقیقاً چیست" },
+  budgetRanges: [
+    { id: "under_100", label: "کمتر از ۱۰۰ دلار" },
+    { id: "100_300", label: "۱۰۰ تا ۳۰۰ دلار" },
+    { id: "300_600", label: "۳۰۰ تا ۶۰۰ دلار" },
+    { id: "600_1200", label: "۶۰۰ تا ۱٬۲۰۰ دلار" },
+    { id: "over_1200", label: "بیش از ۱٬۲۰۰ دلار" },
+    { id: "not_sure", label: "هنوز مشخص نیست" },
   ],
-  needs: [
-    { id: "audit_analysis", label: "بررسی و تحلیل وضعیت فعلی" },
-    { id: "build_system", label: "ساخت سیستم جذب" },
-    { id: "redesign_path", label: "بازطراحی مسیر فعلی" },
-    { id: "monthly_improvement", label: "بهبود و همراهی ماهانه" },
-    { id: "not_sure_yet", label: "هنوز مطمئن نیستم" },
-  ],
-  valueRanges: [
-    { id: "under_5m", label: "کمتر از ۵ میلیون تومان" },
-    { id: "5m_20m", label: "۵ تا ۲۰ میلیون تومان" },
-    { id: "20m_50m", label: "۲۰ تا ۵۰ میلیون تومان" },
-    { id: "50m_200m", label: "۵۰ تا ۲۰۰ میلیون تومان" },
-    { id: "over_200m", label: "بیشتر از ۲۰۰ میلیون تومان" },
-  ],
-  preferredContact: [
-    { id: "phone", label: "تماس تلفنی" },
-    { id: "whatsapp", label: "واتساپ" },
-    { id: "telegram", label: "تلگرام" },
-    { id: "email", label: "ایمیل" },
+  timeline: [
+    { id: "asap", label: "هرچه زودتر" },
+    { id: "next_month", label: "طی یک ماه آینده" },
+    { id: "one_to_three_months", label: "یک تا سه ماه آینده" },
+    { id: "exploring", label: "فعلاً در حال بررسی هستم" },
   ],
 } as const satisfies Record<string, readonly AuditOption[]>;
 
@@ -78,20 +54,19 @@ const idsOf = (group: LeadOptionGroup): readonly string[] => AUDIT_OPTIONS[group
 
 export const LEAD_ENUMS = {
   industries: idsOf("industry"),
-  channels: idsOf("channels"),
-  problems: idsOf("problems"),
-  requestedServices: idsOf("needs"),
-  valueRanges: idsOf("valueRanges"),
-  preferredContacts: idsOf("preferredContact"),
+  needs: idsOf("needs"),
+  scopes: idsOf("scope"),
+  budgetRanges: idsOf("budgetRanges"),
+  timelines: idsOf("timeline"),
 } as const;
 
-/** Length caps — the single source of truth for client and server. */
 export const LEAD_LIMITS = {
   name: 80,
   phone: 24,
   email: 120,
   businessName: 120,
   website: 200,
+  details: 600,
   landingPage: 500,
   referrer: 500,
   utm: 200,
@@ -99,75 +74,45 @@ export const LEAD_LIMITS = {
 } as const;
 
 export const LEAD_HONEYPOT_FIELD = "company_website";
-
 export const LEAD_UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/* ------------------------------------------------------------------ */
-/* Labels — the display side of every lead enum (client + both senders) */
-/* ------------------------------------------------------------------ */
-
-/** Persian label for an option id; unknown ids echo back (never throw). */
 export function labelOf(group: LeadOptionGroup, id: string): string {
-  return AUDIT_OPTIONS[group].find((o) => o.id === id)?.label ?? id;
+  return AUDIT_OPTIONS[group].find((option) => option.id === id)?.label ?? id;
 }
 
-/** Comma-joined labels for a multi-select id list. */
 export function labelsOf(group: LeadOptionGroup, ids: unknown): string {
   if (!Array.isArray(ids)) return labelOf(group, String(ids ?? ""));
   return ids.map((id) => labelOf(group, String(id))).join("، ");
 }
 
-/* ------------------------------------------------------------------ */
-/* Normalization — Persian/Arabic/Latin digits → Latin, text trimming   */
-/* ------------------------------------------------------------------ */
-
 const FA_DIGITS = "۰۱۲۳۴۵۶۷۸۹";
 const AR_DIGITS = "٠١٢٣٤٥٦٧٨٩";
 
-/** Map Persian and Arabic-Indic digits to Latin digits; other chars unchanged. */
 export function normalizeDigits(input: string): string {
   return input
-    .replace(/[۰-۹]/g, (d) => String(FA_DIGITS.indexOf(d)))
-    .replace(/[٠-٩]/g, (d) => String(AR_DIGITS.indexOf(d)));
+    .replace(/[۰-۹]/g, (digit) => String(FA_DIGITS.indexOf(digit)))
+    .replace(/[٠-٩]/g, (digit) => String(AR_DIGITS.indexOf(digit)));
 }
 
-/**
- * Phone normalization: any digit script → Latin, then keep only digits
- * and a single leading "+". Persian formatting like «۰۹۳۵-۳۵۹ ۸۶۲۰»
- * becomes «09102256986».
- */
 export function normalizePhone(input: string): string {
   const digits = normalizeDigits(input).replace(/[^\d+]/g, "");
   return digits.startsWith("+") ? `+${digits.replace(/\+/g, "")}` : digits;
 }
 
-/** Trim + collapse internal whitespace runs (names, business names). */
 export function normalizeText(input: string): string {
   return input.trim().replace(/\s+/g, " ");
 }
 
-/** Trim + lowercase for email (domain case-insensitivity). */
 export function normalizeEmail(input: string): string {
   return normalizeText(input).toLowerCase();
 }
 
-/** Trim for URLs / attribution strings. */
 export function normalizePlain(input: string): string {
   return input.trim();
 }
 
-/* ------------------------------------------------------------------ */
-/* Client UX validation keys ('' = valid; server remains authoritative). */
-/* Keys map to DESIGN §11 Persian copy at the call site.                */
-/* ------------------------------------------------------------------ */
-
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-/**
- * Single-field UX check. The phone digit floor (≥10) and email shape are
- * the shared contract; the client adds a stricter ≤15-digit UX cap on top
- * (see CLIENT_PHONE_UX_MAX below) while the server enforces the length cap.
- */
 export function leadFieldKey(fieldId: string, value: string): string {
   const trimmed = value.trim();
   switch (fieldId) {
@@ -195,33 +140,41 @@ export function leadFieldKey(fieldId: string, value: string): string {
       if (trimmed === "") return "";
       if (trimmed.length > LEAD_LIMITS.businessName) return "too_long";
       return "";
+    case "details":
+      if (trimmed === "") return "required";
+      if (trimmed.length < 10) return "too_short";
+      if (trimmed.length > LEAD_LIMITS.details) return "too_long";
+      return "";
     default:
       return "";
   }
 }
 
-/**
- * Client-only phone UX ceiling (≤15 chars incl. optional +). Deliberately
- * stricter than the server length cap (≤24) — the server stays
- * authoritative; this keeps the phone pad honest on small screens.
- */
 export const CLIENT_PHONE_UX_MAX = 15;
 
 export function leadPhoneUxKey(digits: string): string {
   return digits.length > CLIENT_PHONE_UX_MAX ? "invalid" : "";
 }
 
-/** Which fields are required for a step to advance (server contract). */
 export function requiredFieldsForStep(stepId: string): readonly string[] {
   switch (stepId) {
     case "lead":
-      return ["name", "phone", "industry", "primary_problem"];
+      return [
+        "name",
+        "phone",
+        "business_name",
+        "industry",
+        "requested_service",
+        "project_scope",
+        "budget_range",
+        "timeline",
+        "details",
+      ];
     default:
       return [];
   }
 }
 
-/** Honeypot check: any present, meaningful hidden-field value marks a bot. */
 export function honeypotTriggered(body: Record<string, unknown>): boolean {
   const value = body[LEAD_HONEYPOT_FIELD];
   if (value === undefined || value === null) return false;
@@ -229,15 +182,7 @@ export function honeypotTriggered(body: Record<string, unknown>): boolean {
   return true;
 }
 
-/* ------------------------------------------------------------------ */
-/* Delivery-safe rendering — one renderer for Web3Forms + Resend bodies */
-/* ------------------------------------------------------------------ */
-
-/**
- * Strip markup from lead-controlled text before it lands in an HTML email.
- * Lead values are untrusted; the inbox renders HTML — never let a
- * submitted value carry tags.
- */
+/** Strip markup from lead-controlled text before it lands in an HTML email. */
 export function safeText(value: string): string {
   return value.replace(/[<>]/g, "");
 }
@@ -256,13 +201,11 @@ export function leadRows(
     business_name: safeText(str(lead.business_name)),
     industry: safeText(labelOf("industry", str(lead.industry))),
     website: safeText(str(lead.website)),
-    acquisition_channels: Array.isArray(lead.acquisition_channels)
-      ? labelsOf("channels", lead.acquisition_channels)
-      : "",
-    primary_problem: safeText(labelOf("problems", str(lead.primary_problem))),
     requested_service: safeText(labelOf("needs", str(lead.requested_service))),
-    customer_value_range: safeText(labelOf("valueRanges", str(lead.customer_value_range))),
-    preferred_contact: safeText(labelOf("preferredContact", str(lead.preferred_contact))),
+    project_scope: safeText(labelOf("scope", str(lead.project_scope))),
+    budget_range: safeText(labelOf("budgetRanges", str(lead.budget_range))),
+    timeline: safeText(labelOf("timeline", str(lead.timeline))),
+    project_details: safeText(str(lead.details)),
     landing_page: safeText(str(attribution?.landing_page)),
     referrer: safeText(str(attribution?.referrer)),
     utm_source: safeText(str(attribution?.utm_source)),

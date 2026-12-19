@@ -35,6 +35,7 @@ const organizationJsonLd = JSON.stringify({
   logo: new URL("/favicon.svg", site).toString(),
   email: "imdanialrashidi@gmail.com",
   sameAs: ["https://instagram.com/noveno_ir"],
+  description: "استودیوی مستقل نرم‌افزار برای آموزش، صنعت و فروش",
   contactPoint: {
     "@type": "ContactPoint",
     telephone: CONTACT.phoneIntl,
@@ -79,7 +80,7 @@ const websiteJsonLd = JSON.stringify({
     <meta property="og:image" content={socialImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={ogImageAlt ?? "نوونو — سیستم جذب مشتری برای کسب‌وکارهای خدماتی"} />
+    <meta property="og:image:alt" content={ogImageAlt ?? "نوونو، استودیوی مستقل نرم‌افزار برای آموزش، صنعت و فروش"} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={htmlTitle} />
     <meta name="twitter:description" content={description} />

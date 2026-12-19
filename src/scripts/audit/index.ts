@@ -26,13 +26,13 @@
 
 import {
   JOURNEY_STEPS,
-  MAX_CLIENT_CHANNELS,
   errorCopyFor,
   phaseAfterDelivery,
   requiredFieldsForStep,
   validateJourneyField,
   buildJourneyPayload,
 } from "../../data/audit-journey.ts";
+import { SERVICE_IDS } from "../../data/service-catalog.ts";
 import { track } from "../analytics.ts";
 import { toFaDigits } from "../../data/site.ts";
 import {
@@ -114,6 +114,7 @@ export function initAudit(config: AuditConfig): void {
   let currentStep = draft?.step ?? 1;
   let renderedStep = currentStep;
   let submitting = false;
+  let deliveryAttempt = 0;
 
   function ensureDraft(): Draft {
     if (!draft) {
@@ -195,7 +196,7 @@ export function initAudit(config: AuditConfig): void {
     if (handles.back) handles.back.hidden = current === 1;
     if (handles.next) {
       const last = current === totalSteps;
-      handles.next.textContent = last ? "ثبت درخواست بررسی" : "بعدی";
+      handles.next.textContent = last ? "ثبت درخواست پروژه" : "بعدی";
       handles.next.setAttribute("data-last", last ? "true" : "false");
     }
 
@@ -252,31 +253,29 @@ export function initAudit(config: AuditConfig): void {
 
   function validateStep(stepId: string): boolean {
     const required = requiredFieldsForStep(stepId);
+    const step = JOURNEY_STEPS.find((entry) => entry.id === stepId);
+    const fieldIds = step?.fields.map((field) => field.id) ?? required;
     let valid = true;
-    for (const fieldId of required) {
+    for (const fieldId of fieldIds) {
       const value = fieldValue(fieldId);
-      const multi = multiselectValue(fieldId);
-      const filled = fieldId === "acquisition_channels" ? multi.length > 0 : value.trim() !== "";
-      if (!filled) {
+      const isRequired = required.includes(fieldId);
+      if (isRequired && value.trim() === "") {
         showFieldError(fieldId, "required");
         valid = false;
-      } else if (fieldId === "acquisition_channels" && multi.length > MAX_CLIENT_CHANNELS) {
-        // Mirrors the lead-contract channel cap, with no server to re-check it.
-        showFieldError(fieldId, "too_long");
+        continue;
+      }
+      // Optional fields are still validated when present (email shape, length).
+      const key = validateJourneyField(fieldId, value);
+      if (key) {
+        showFieldError(fieldId, key);
         valid = false;
       } else {
-        const key = validateJourneyField(fieldId, value);
-        if (key) {
-          showFieldError(fieldId, key);
-          valid = false;
-        } else {
-          clearFieldError(fieldId);
-        }
+        clearFieldError(fieldId);
       }
     }
     if (!valid) {
       showBanner("validation");
-      const firstInvalid = required.find((id) => {
+      const firstInvalid = fieldIds.find((id) => {
         const el = document.getElementById(id);
         return el && el.getAttribute("aria-invalid") === "true";
       });
@@ -348,7 +347,7 @@ export function initAudit(config: AuditConfig): void {
         '<span aria-hidden="true" class="inline-block h-4 w-4 rounded-full border-2 border-on-primary/40 border-t-on-primary animate-spin"></span>در حال ارسال…';
     } else {
       const last = handles.next.getAttribute("data-last") === "true";
-      handles.next.textContent = last ? "ثبت درخواست بررسی" : "بعدی";
+      handles.next.textContent = last ? "ثبت درخواست پروژه" : "بعدی";
     }
   }
 
@@ -372,7 +371,8 @@ export function initAudit(config: AuditConfig): void {
     setSubmitting(true);
     try {
       const payload = buildPayload();
-      const delivered = await deliverLead(payload, config);
+      deliveryAttempt += 1;
+      const delivered = await deliverLead(payload, config, deliveryAttempt);
       if (!delivered.ok) {
         showBanner(phaseAfterDelivery(delivered.rateLimited === true));
         setSubmitting(false);
@@ -504,6 +504,22 @@ export function initAudit(config: AuditConfig): void {
   if (draft) {
     applyDraftToDom(draft, root);
   }
+
+  // Service CTAs deep-link here with ?service=<id>; preselect the matching
+  // inquiry option and persist it in the same draft. Unknown ids are ignored.
+  try {
+    const requested = new URLSearchParams(location.search).get("service") ?? "";
+    if ((SERVICE_IDS as readonly string[]).includes(requested)) {
+      const select = document.getElementById("requested_service") as HTMLSelectElement | null;
+      if (select) select.value = requested;
+      const current = ensureDraft();
+      current.values.requested_service = requested;
+      writeDraft(current);
+    }
+  } catch {
+    /* URL parsing/storage unavailable — the visitor can still choose manually */
+  }
+
   renderStep();
   if (handles.next) handles.next.disabled = false;
   showBanner(null);

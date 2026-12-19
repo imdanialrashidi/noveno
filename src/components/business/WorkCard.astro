@@ -1,6 +1,6 @@
 ---
 /**
- * WorkCard — editorial work-list entry (2026-08-14 founder redesign).
+ * WorkCard، editorial work-list entry (2026-08-14 founder redesign).
  * Large real previews are the proof: the real project shows a real
  * screenshot of the delivered product; concepts show a designed mock
  * labeled «نمونه نمایشی». Rows alternate image/text alignment on
@@ -11,6 +11,7 @@ import ProofTag, { type ProofKind } from "../ui/ProofTag.astro";
 import ConceptPreview from "./ConceptPreview.astro";
 import ArrowLink from "../ui/ArrowLink.astro";
 import type { WorkPreview } from "../../data/work-previews";
+import { ENGAGEMENT_LABELS } from "../../data/site";
 
 interface Props {
   kind: ProofKind;
@@ -20,6 +21,8 @@ interface Props {
   href: string;
   /** Honest outcome line (project/concept semantics). */
   outcome?: string;
+  /** Client engagement vs an independent Noveno product. */
+  engagement?: "client" | "independent";
   preview: WorkPreview;
   /** Larger treatment for the featured entry. */
   featured?: boolean;
@@ -27,7 +30,18 @@ interface Props {
   flip?: boolean;
 }
 
-const { kind, title, summary, meta, href, outcome, preview, featured = false, flip = false } = Astro.props;
+const {
+  kind,
+  title,
+  summary,
+  meta,
+  href,
+  outcome,
+  engagement,
+  preview,
+  featured = false,
+  flip = false,
+} = Astro.props;
 
 const openEvent = kind === "case-study" ? "case_study_opened" : kind === "project" ? "project_opened" : null;
 const slug = href.split("/").filter(Boolean).pop() ?? "";
@@ -49,7 +63,7 @@ const cols = featured
     <!-- text -->
     <div class:list={["flex flex-col items-start gap-3", textOrder]}>
       <div class="flex flex-wrap items-center gap-3">
-        <ProofTag kind={kind} />
+        <ProofTag kind={kind} label={engagement ? ENGAGEMENT_LABELS[engagement] : undefined} />
         <span class="text-meta text-text-faint">{meta}</span>
       </div>
       <h3 class:list={["text-text", featured ? "text-h2" : "text-h3"]}>{title}</h3>
@@ -93,10 +107,10 @@ const cols = featured
         preview.type === "concept" && (
           <>
             <p class="sr-only">
-              {preview.scenario ?? "نمایش طراحی سناریوی مفهومی — بدون اجرا و بدون داده عملکردی"}
+              {preview.scenario ?? "نمایش طراحی سناریوی مفهومی، بدون اجرا و بدون داده عملکردی"}
             </p>
             <ConceptPreview layout={preview.layout ?? "form"} />
-            <span class="preview-tag">نمونه نمایشی — سناریوی مفهومی</span>
+            <span class="preview-tag">نمونه نمایشی، سناریوی مفهومی</span>
           </>
         )
       }

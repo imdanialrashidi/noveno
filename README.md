@@ -1,8 +1,8 @@
 # Noveno (نوونو) — Production Website
 
-The production website for **Noveno** — an Iranian service-and-systems business that helps small and medium service businesses turn scattered customer attention into a clearer, trackable path from visit to inquiry, lead capture, follow-up, and improvement. Primary conversion: **qualified audit requests** (درخواست بررسی مسیر جذب).
+The production website for **Noveno**, an independent founder-led software studio for Persian-speaking business owners. Priority markets are education/subscription products and industrial/B2B systems; the site also covers custom software, e-commerce/automation, acquisition systems, agency partnerships, and maintenance. Primary conversion: **qualified project inquiries** through `/audit`.
 
-**Visual direction (2026-09 product-led pass):** contextual business photography is retired from the public visual language. The site is built from **real product UI** (the audit interface), **editorial typography** and **restrained Noveno brand geometry**; work previews stay proof-led (`docs/DESIGN.md` §3.5). The flowchart/route visual grammar remains removed (2026-08-14 founder decision).
+**Visual direction (2026-12 studio pass):** no contextual stock photography. The site is built from the recognizable Noveno signal-field artwork, **real product screenshots**, **editorial typography**, and restrained brand geometry (`docs/DESIGN.md` §0.1). Prior positioning and pricing rules are superseded where §0.1 says so.
 
 ---
 
@@ -20,11 +20,14 @@ bash scripts/verify.sh   # canonical full gate (workflow checks + build + projec
 
 Environment variables are **names only** in `.env.example` — copy it to `.env` for local development and fill values; real values live in the GitHub Actions repository variables, never in the repository:
 
-| Variable                      | Purpose                                                          |
-| ----------------------------- | ---------------------------------------------------------------- |
-| `PUBLIC_APP_URL`              | Canonical site URL for metadata/SEO                              |
-| `PUBLIC_WEB3FORMS_ACCESS_KEY` | Web3Forms access key (lead delivery — the sole lead destination) |
-| `PUBLIC_WEB3FORMS_URL`        | Optional Web3Forms endpoint override (local testing)             |
+| Variable                      | Purpose                                                                      |
+| ----------------------------- | ---------------------------------------------------------------------------- |
+| `PUBLIC_APP_URL`              | Canonical site URL for metadata/SEO                                          |
+| `PUBLIC_WEB3FORMS_ACCESS_KEY` | Web3Forms access key (lead delivery — the sole lead destination)             |
+| `PUBLIC_WEB3FORMS_URL`        | Optional Web3Forms endpoint override (local testing)                         |
+| `PUBLIC_USD_IRR_RATE`         | Optional current IRR per USD (sell side) for toman display; valid for 7 days |
+| `PUBLIC_USD_IRR_RATE_DATE`    | Calendar date of that rate, `YYYY-MM-DD` (Tehran day)                        |
+| `PUBLIC_USD_IRR_RATE_SOURCE`  | Optional human-readable source label for the displayed rate                  |
 
 > The audit form needs `PUBLIC_WEB3FORMS_ACCESS_KEY` to submit; without it the form validates locally and shows the honest «not available» fallback with direct-contact options. The browser posts the lead straight to Web3Forms — GitHub Pages is static, so there is no server boundary, no Turnstile secret, and no `/api/*` runtime. Abuse protection is the hidden honeypot plus Web3Forms' own spam filtering. There is **no database**: leads are delivered as email and nothing is durably stored by this site.
 
@@ -45,25 +48,26 @@ The canonical gate remains `bash scripts/verify.sh`; it runs before every Pages 
 
 ## Repository state
 
-The repository is the **Noveno production website project**: Slice 1 (flagship site — Astro app, all public routes), **Slice 2 (acquisition flow + production integration — `/audit`, `/audit/thank-you`, Web3Forms email delivery, SEO/production artifacts)**, the **2026-08-14 founder-directed visual redesign** (image-led editorial system, contact-channel icon set), the **2026-09 product-led pass** (photography retired → product UI/typography/geometry; `/blog` Markdown publishing system with per-page social cards, build-time sitemap, motion system, About philosophy page, audit experience refinement), the **2026-10 brand pass** (hero becomes original signal-field brand artwork; Insights renamed to وبلاگ with `/insights` → `/blog` visitor redirects) and the **2026-10 email-only architecture** (Supabase removed entirely; the browser posts the sanitized lead straight to Web3Forms, which is the sole lead destination and the true success gate), and the **2026-10 static-only migration** (Cloudflare runtime, Turnstile, `_headers`/`_redirects`, and the dead events endpoint removed; everything deploys to GitHub Pages) are committed and verified; launch awaits the Web3Forms access key in Actions variables (`docs/ops/setup-checklist.md`).
+The repository is the **Noveno production website project**: Slice 1 (flagship site — Astro app, all public routes), **Slice 2 (acquisition flow + production integration — `/audit`, `/audit/thank-you`, Web3Forms email delivery, SEO/production artifacts)**, the **2026-08-14 founder-directed visual redesign** (image-led editorial system, contact-channel icon set), the **2026-09 product-led pass** (photography retired → product UI/typography/geometry; `/blog` Markdown publishing system with per-page social cards, build-time sitemap, motion system, About philosophy page, audit experience refinement), the **2026-10 brand pass** (hero becomes original signal-field brand artwork; Insights renamed to وبلاگ with `/insights` → `/blog` visitor redirects) and the **2026-10 email-only architecture** (Supabase removed entirely; the browser posts the sanitized lead straight to Web3Forms, which is the sole lead destination and the true success gate), and the **2026-10 static-only migration** (Cloudflare runtime, Turnstile, `_headers`/`_redirects`, and the dead events endpoint removed; everything deploys to GitHub Pages), and the **2026-12 studio pass** (software-studio positioning, seven service pages, client/independent portfolio labels, USD base pricing with optional validated toman display, expanded project inquiry with single-POST delivery) are present in the tree; launch awaits the Web3Forms access key and optional pricing variables in Actions settings (`docs/ops/setup-checklist.md`).
 
 ## Source of truth
 
-| Document                             | Purpose                                                                                                                        |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
-| `docs/Noveno_Website_Master_Spec.md` | Primary product/UX/content/technical spec (v1.0, 84 sections)                                                                  |
-| `docs/Noveno Business DNA.md`        | Durable business identity (v1.1)                                                                                               |
-| `docs/PRODUCT.md`                    | Product contract (users, outcome, flows, acceptance)                                                                           |
-| `docs/ARCHITECTURE.md`               | Accepted technical direction and invariants                                                                                    |
-| `docs/DESIGN.md`                     | Accepted visual contract (image-led editorial thesis, tokens, themes, media rules)                                             |
-| `docs/IMAGERY.md`                    | Image asset registry (sources, licenses, processing)                                                                           |
-| `docs/PLAN.md`                       | Roadmap, stage gates, deferred decisions                                                                                       |
-| `docs/QUALITY.md`                    | Evaluator-facing quality contract + project invariants                                                                         |
-| `docs/WORKFLOW.md`                   | Agent execution model: DSH skills, routing, verification, review, delivery                                                     |
-| `docs/HARNESS.md`                    | Execution mechanics: DSH tools, context, recovery, delivery                                                                    |
-| `.dsh/skills/`                       | DSH-discovered project procedures (`/quick-fix`, `/build`, `/verify`, `/review`, and domain skills)                            |
-| `docs/BLOG.md`                       | **Founder publishing guide for the Blog** (Markdown workflow, content policy, automation; `/insights` → `/blog` route history) |
-| `branding_assests/`                  | Brand assets — reuse these; do not recreate the logo                                                                           |
+| Document                                | Purpose                                                                                                                                              |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `docs/Noveno-DNA-v3.0-FA.md`            | Business identity, markets, services and studio operating model (internal reference)                                                                 |
+| `docs/Noveno-Pricing-USD-IRR-FA.md`     | Internal pricing reference and USD/IRR policy (public base prices only on site)                                                                      |
+| `docs/Noveno-Legal-and-Deal-Desk-FA.md` | Internal legal/deal-desk reference; not public content                                                                                               |
+| `docs/PRODUCT.md`                       | Product contract (users, outcome, flows, acceptance)                                                                                                 |
+| `docs/ARCHITECTURE.md`                  | Accepted technical direction and invariants                                                                                                          |
+| `docs/DESIGN.md`                        | Accepted visual contract (image-led editorial thesis, tokens, themes, media rules)                                                                   |
+| `docs/IMAGERY.md`                       | Image asset registry (sources, licenses, processing)                                                                                                 |
+| `docs/PLAN.md`                          | Roadmap, stage gates, deferred decisions                                                                                                             |
+| `docs/QUALITY.md`                       | Evaluator-facing quality contract, review policy + project invariants                                                                                |
+| `docs/WORKFLOW.md`                      | Agent execution model: DSH skills, routing, verification, review, delivery                                                                           |
+| `docs/HARNESS.md`                       | Execution mechanics: DSH tools, context, recovery, delivery                                                                                          |
+| `.dsh/skills/`                          | DSH-discovered project procedures (`/quick-fix`, `/spec`, `/build`, `/verify`, `/review`, `/test-design`, `/production`, `/ship`, and domain skills) |
+| `docs/BLOG.md`                          | **Founder publishing guide for the Blog** (Markdown workflow, content policy, automation; `/insights` → `/blog` route history)                       |
+| `branding_assests/`                     | Brand assets — reuse these; do not recreate the logo                                                                                                 |
 
 ## Tech stack
 
@@ -81,17 +85,22 @@ The repository is the **Noveno production website project**: Slice 1 (flagship s
 src/
 ├── components/
 │   ├── brand/           HeroArtwork.astro, Logo.astro (signal-field artwork, wordmark) — src/components/brand/
-│   ├── business/        WorkCard.astro, ConceptPreview.astro, NextStepsRail.astro, OfferRow.astro, StepperLine.astro
+│   ├── business/        WorkCard.astro, ConceptPreview.astro, NextStepsRail.astro, PriceRow.astro, PriceTag.astro, ServicePage.astro, StepperLine.astro
 │   ├── layout/          Header.astro, MobileMenu.astro, Footer.astro, PageHero.astro, SectionHeader.astro, CTASection.astro, ThemeToggle.astro, nav.ts
 │   └── ui/              ArrowLink.astro, Button.astro, ChannelLink.astro, FAQItem.astro, FormField.astro, Icon.astro, Metric.astro, MultiSelect.astro, ProofTag.astro, Select.astro, TextLink.astro
 ├── content/
 │   ├── blog/            articles (Markdown, draft-gated) — draft-sample.md fixture
-│   └── work/            work items (Markdown, draft-gated) — 6 real + draft-sample fixture
+│   └── work/            work items (Markdown, draft-gated) — 7 real + draft-sample fixture
 ├── content.config.ts    collections + honesty contract (work union + blog schema)
 ├── data/
-│   ├── audit.ts         audit form field definitions, AUDIT_OPTIONS, client validation
+│   ├── audit.ts         audit barrel; JOURNEY_FIELDS and validator re-exports
+│   ├── audit-journey.ts field definitions, Persian error copy, payload shaping
+│   ├── lead-contract.ts shared service/scope/budget options, limits, validation, safe labels
+│   ├── pricing.ts       public USD package catalogue + optional validated toman display
+│   ├── services.ts      seven dedicated service-page definitions
+│   ├── service-catalog.ts shared service ids and labels
 │   ├── blog.ts          blog helpers (isPublished, sortByDate, neighbours, relatedEntries) — src/data/blog.ts
-│   ├── site.ts          nav, contact, offers, stages, FAQ, toFaDigits, jalaliYear (Asia/Tehran)
+│   ├── site.ts          nav, contact, positioning, FAQ, toFaDigits, jalaliYear (Asia/Tehran)
 │   └── work-previews.ts preview metadata per work id (imageUrl via manifest)
 ├── generated/
 │   └── image-manifest.ts (regenerated by prebuild — logical → hashed URLs)
@@ -99,19 +108,20 @@ src/
 │   ├── BaseLayout.astro html shell, fonts, meta, theme, analytics, hero preload (fetchpriority)
 │   └── PageLayout.astro shell + header/footer + skip link (forwards og + font priority)
 ├── pages/
-│   ├── index.astro, about/services/process/contact/privacy/terms.astro, 404.astro
+│   ├── index.astro, about/services/pricing/process/contact/privacy/terms.astro, 404.astro
+│   ├── services/[slug].astro   seven market/service pages (education, industrial, custom-software, ecommerce-automation, acquisition, agency, maintenance)
 │   ├── work/index.astro, work/[slug].astro
 │   ├── blog/index.astro, blog/[slug].astro
 │   ├── audit.astro, audit/thank-you.astro
 │   └── rss.xml.ts       RSS feed (draft-gated)
 ├── scripts/
 │   ├── analytics.ts     attribution capture (first-page-wins), event queue, sendBeacon fallback
-│   ├── audit/           index.ts (state machine + submit), draft.ts (draft + attribution clamp), delivery.ts (Web3Forms + bounded retry)
+│   ├── audit/           index.ts (state machine + submit), draft.ts (draft + attribution clamp), delivery.ts (one explicit Web3Forms POST per click; manual retry reuses submission_id)
 │   ├── audit.ts         barrel re-export (preserves ../scripts/audit import path)
 │   ├── menu.ts          mobile menu (open/close, Escape, focus, fallback)
 │   ├── motion.ts        reveal, hero stages, parallax, reduced-motion guards
 │   ├── theme.ts         theme toggle, persistence, system sync, no-flash
-│   └── work-filter.ts   industry filter (query-param hydrated, progressive enhancement)
+│   └── work-filter.ts   engagement-type filter (query-param hydrated, progressive enhancement)
 └── styles/
     └── global.css       tokens, themes, typography, components layer
 ```
@@ -192,7 +202,7 @@ limitations:
 ```markdown
 ---
 type: "concept"
-title: "سیستم جذب برای [کسب‌وکار نمونه]"
+title: "نرم‌افزار اختصاصی برای [کسب‌وکار نمونه]"
 industry: "حوزه فعالیت"
 summary: "سناریوی نمایشی: … اهداف طراحی و KPI پیشنهادی؛ بدون نتیجه اندازه‌گیری‌شده."
 client:
@@ -319,7 +329,7 @@ Then look at `/work`, `/work/<slug>`, and — if you changed `HOMEPAGE_PROOF` �
 
 ## Agent workflow
 
-DSH is the agent runtime. Project skills live in `.dsh/skills/` and are loaded on demand with the `skill` tool or a `/name` invocation; `AGENTS.md` is the entry point and `docs/WORKFLOW.md` owns routing. No global workflow install is required, and a same-name project skill shadows a user-level one. No legacy agent config, command pack, or workflow package is used.
+DSH is the agent runtime. The project adapts [dsh-workflow](https://github.com/imdanialrashidi/dsh-workflow) v0.4. Project skills live in `.dsh/skills/` and are loaded on demand with the `skill` tool or a `/name` invocation; `AGENTS.md` is the entry point, `docs/WORKFLOW.md` owns routing, `docs/QUALITY.md` owns acceptance, evidence and review policy, and `docs/HARNESS.md` owns execution mechanics. `/production` handles launch-readiness assessments or hardening requests; `/ship` is the opt-in team-delivery step. Checks report `passed`, `failed`, `blocked`, `unproven`, or `unexecuted`, separate from the verify verdict (`pass`/`fail`/`incomplete`) and the review or production verdict (`ready`/`changes required`/`blocked`). No global workflow install is required, and a same-name project skill shadows a user-level one. No legacy agent config, command pack, or workflow package is used.
 
 ## Verification lanes
 
@@ -327,13 +337,14 @@ DSH is the agent runtime. Project skills live in `.dsh/skills/` and are loaded o
 - **Targeted/affected:** `/verify` affected lane — exact new test first, then nearest existing tests by code reference; unmatched files use the feature lane or the full gate.
 - **Feature:** once after a bounded change: project contract + relevant tests + build.
 - **Full:** `bash scripts/verify.sh` — DSH workflow self-checks + secret scan, builds the project (fresh `dist/` for structural tests), then runs `scripts/project-verify.sh` (Noveno doc/branding/env contract), `npm run check`, and `npm test`. CI mirrors this in `.github/workflows/quality.yml`.
+- **Readiness / hardening:** `/production` — identifies the candidate and workload, selects applicable gates, exercises failure and recovery, and reports `ready`, `changes required`, or `blocked` without treating an assessment as edit authority.
 - **Formatting:** `npm run format:check` (also enforced in CI) — formatting is mechanical; never hand-fix format-only feedback.
 
 Structural tests (run inside the gate) also pin the design contract: the flowchart grammar classes are banned from built output, the homepage LCP is the headline text (no hero image preload, no eager images, brand artwork is an inline SVG, below-fold screenshots stay lazy), every `/images/` reference must be content-hashed and exist on disk, fonts ≤ 200 KB (four subsets), interactive JS ≤ 15 KB gzip, every page `fa` + `dir="rtl"`, theme anchors present, no dead links, no env names leaked, and no Cloudflare-only config files ship in the artifact.
 
 ## Browser QA (when available)
 
-The runtime's browser capability, when configured (no MCP setup); accessibility snapshots and DOM/console/network evidence first, screenshots under `.artifacts/` as reproducible artifacts. If no browser capability is available, mark appearance/interaction criteria `UNPROVEN`. Deterministic browser tests stay separate from interactive exploration. The audit journey's delivery states are covered by `tests/audit-retry.test.mjs` against a scriptable Web3Forms mock.
+The runtime's browser capability, when configured (no MCP setup); accessibility snapshots and DOM/console/network evidence first, screenshots under `.artifacts/` as reproducible artifacts. If no browser capability is available, mark appearance/interaction criteria `unproven`. Deterministic browser tests stay separate from interactive exploration. The audit journey's delivery states are covered by `tests/audit-retry.test.mjs` against a scriptable Web3Forms mock.
 
 ## Contact / facts
 

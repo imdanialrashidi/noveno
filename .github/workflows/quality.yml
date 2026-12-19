@@ -31,6 +31,9 @@ jobs:
       # Public build-time values only. Set them as repository Actions
       # variables; unset values keep the honest "not configured" fallback.
       PUBLIC_WEB3FORMS_ACCESS_KEY: ${{ vars.PUBLIC_WEB3FORMS_ACCESS_KEY }}
+      PUBLIC_USD_IRR_RATE: ${{ vars.PUBLIC_USD_IRR_RATE }}
+      PUBLIC_USD_IRR_RATE_DATE: ${{ vars.PUBLIC_USD_IRR_RATE_DATE }}
+      PUBLIC_USD_IRR_RATE_SOURCE: ${{ vars.PUBLIC_USD_IRR_RATE_SOURCE }}
 
     steps:
       - name: Checkout

@@ -1,33 +1,25 @@
 /**
- * Audit journey — the deep module behind the audit field-definition seam.
- *
- * One interface defines the whole first-contact journey: field
- * definitions (id, kind, label, UX limits, enum options), Persian error
- * copy, step membership, payload shaping, banner routing, and the submit
- * state machine's observable statuses. The page markup renders field
- * definitions from this module (never hand-writes ids), the DOM
- * controller drives journey phases from it, and the tests cross the same
- * seam — draft persistence, payload shaping, and delivery adapters
- * stay internal seams of this journey, reached only through it.
+ * Project inquiry journey — one interface for field definitions, Persian
+ * UX copy, payload shaping and observable submit states. The page markup,
+ * the client state machine and tests read this module; options and
+ * normalization stay in the shared lead contract.
  */
 
 import {
   AUDIT_OPTIONS,
   CLIENT_PHONE_UX_MAX,
-  LEAD_ENUMS,
   labelOf,
-  leadFieldKey,
   labelsOf,
+  leadFieldKey,
   normalizePhone,
   requiredFieldsForStep,
   safeText,
 } from "./lead-contract.ts";
 import type { AuditOption, LeadOptionGroup } from "./lead-contract.ts";
 
-export type JourneyFieldKind = "text" | "select" | "multiselect";
+export type JourneyFieldKind = "text" | "select" | "multiselect" | "textarea";
 
 export interface JourneyField {
-  /** DOM id + draft key + server contract field name. */
   id: string;
   kind: JourneyFieldKind;
   label: string;
@@ -37,12 +29,10 @@ export interface JourneyField {
   autocomplete?: string;
   inputmode?: "tel" | "email" | "url" | "text";
   maxlength: number;
-  /** Options for select/multiselect (display side of the lead enum). */
   options?: readonly AuditOption[];
-  /** Which lead-contract option group this field reads (`industry`, …). */
   optionGroup?: LeadOptionGroup;
-  /** Logical input type for the text renderer (phone → tel, …). */
   inputType?: "text" | "tel" | "url" | "email";
+  dir?: "ltr";
 }
 
 export interface JourneyStep {
@@ -53,18 +43,13 @@ export interface JourneyStep {
   fields: readonly JourneyField[];
 }
 
-/**
- * The field definitions — the seam's vocabulary. The page renders from
- * `journeyFields` filtered by step; adding a field here adds it to
- * markup, draft, validation, summary, and delivery in one edit.
- */
 export const JOURNEY_STEPS: readonly JourneyStep[] = [
   {
     id: "lead",
-    label: "درخواست",
-    question: "برای اینکه مسیر جذب شما را ببینم، این پنج مورد کافی است",
+    label: "پروژه",
+    question: "دربارهٔ پروژه و کسب‌وکارتان بگویید",
     description:
-      "این درخواست بررسی اولیه است، نه پرسش‌نامه. هرچه بیشتر بنویسید، گفت‌وگوی اول کوتاه‌تر می‌شود.",
+      "این فرم برای شناخت پروژه است، نه پرسش‌نامه. چند مورد کوتاه کافی است تا گفت‌وگوی اول دقیق‌تر باشد.",
     fields: [
       {
         id: "name",
@@ -87,53 +72,105 @@ export const JOURNEY_STEPS: readonly JourneyStep[] = [
         inputType: "tel",
       },
       {
+        id: "business_name",
+        kind: "text",
+        label: "نام کسب‌وکار یا تیم",
+        placeholder: "مثلاً: آموزشگاه آوا",
+        autocomplete: "organization",
+        maxlength: 120,
+        inputType: "text",
+      },
+      {
+        id: "email",
+        kind: "text",
+        label: "ایمیل",
+        placeholder: "name@example.com",
+        hint: "اختیاری؛ برای ارسال مستندات.",
+        optional: true,
+        autocomplete: "email",
+        inputmode: "email",
+        dir: "ltr",
+        maxlength: 120,
+        inputType: "email",
+      },
+      {
+        id: "website",
+        kind: "text",
+        label: "وب‌سایت یا صفحهٔ کسب‌وکار",
+        placeholder: "مثلاً: example.com یا instagram.com/…",
+        hint: "اختیاری؛ اگر نشانی عمومی دارید.",
+        optional: true,
+        inputmode: "url",
+        dir: "ltr",
+        maxlength: 200,
+        inputType: "url",
+      },
+      {
         id: "industry",
         kind: "select",
-        label: "نوع کسب‌وکار",
+        label: "حوزهٔ کسب‌وکار",
         placeholder: "انتخاب کنید",
-        hint: "نزدیک‌ترین گزینه کافی است.",
         maxlength: 40,
         options: AUDIT_OPTIONS.industry,
         optionGroup: "industry",
       },
       {
-        id: "website",
-        kind: "text",
-        label: "سایت یا اینستاگرام",
-        placeholder: "مثلاً: instagram.com/your.business",
-        hint: "اختیاری؛ اگر سایت یا پیج دارید.",
-        optional: true,
-        inputmode: "url",
-        maxlength: 200,
-        inputType: "url",
+        id: "requested_service",
+        kind: "select",
+        label: "چه نوع پروژه‌ای مد نظر دارید؟",
+        placeholder: "انتخاب کنید",
+        hint: "نزدیک‌ترین گزینه کافی است؛ در گفت‌وگو دقیق‌تر می‌شود.",
+        maxlength: 60,
+        options: AUDIT_OPTIONS.needs,
+        optionGroup: "needs",
       },
       {
-        id: "primary_problem",
+        id: "project_scope",
         kind: "select",
-        label: "بیشتر کجا مشکل دارید؟",
+        label: "محدودهٔ کار در چه مرحله‌ای است؟",
         placeholder: "انتخاب کنید",
-        hint: "اگر مطمئن نیستید، گزینهٔ آخر را بزنید.",
         maxlength: 40,
-        options: AUDIT_OPTIONS.problems,
-        optionGroup: "problems",
+        options: AUDIT_OPTIONS.scope,
+        optionGroup: "scope",
+      },
+      {
+        id: "budget_range",
+        kind: "select",
+        label: "بودجهٔ تقریبی پروژه",
+        placeholder: "انتخاب کنید",
+        hint: "به دلار آمریکا؛ عدد دقیق در پیشنهاد مشخص می‌شود.",
+        maxlength: 40,
+        options: AUDIT_OPTIONS.budgetRanges,
+        optionGroup: "budgetRanges",
+      },
+      {
+        id: "timeline",
+        kind: "select",
+        label: "چه زمانی می‌خواهید شروع کنیم؟",
+        placeholder: "انتخاب کنید",
+        maxlength: 40,
+        options: AUDIT_OPTIONS.timeline,
+        optionGroup: "timeline",
+      },
+      {
+        id: "details",
+        kind: "textarea",
+        label: "کوتاه بگویید چه مسئله‌ای را باید حل کنیم؟",
+        placeholder: "وضعیت فعلی، محدودیت‌ها و خروجی مورد انتظار",
+        hint: "حداقل ۱۰ نویسه. جزئیات حساس یا رمز ورود را نفرستید.",
+        maxlength: 600,
       },
     ],
   },
 ];
 
-/** Flat field list for renderers that don't care about steps. */
 export const JOURNEY_FIELDS: readonly JourneyField[] = JOURNEY_STEPS.flatMap((s) => s.fields);
 
-/** Progress stations — derived from the steps, never hand-written. */
 export const JOURNEY_STATIONS: readonly { id: string; label: string }[] = JOURNEY_STEPS.map(
   ({ id, label }) => ({ id, label }),
 );
 
 export { requiredFieldsForStep };
-
-/* ------------------------------------------------------------------ */
-/* UX error copy (DESIGN §11) — Persian strings keyed by field+key      */
-/* ------------------------------------------------------------------ */
 
 export const FIELD_ERROR_COPY: Record<string, Record<string, string>> = {
   name: {
@@ -144,43 +181,34 @@ export const FIELD_ERROR_COPY: Record<string, Record<string, string>> = {
   phone: { required: "شماره تماس را وارد کنید", invalid: "شماره تماس را کامل وارد کنید" },
   email: { invalid: "ایمیل معتبر وارد کنید", too_long: "ایمیل خیلی طولانی است" },
   website: { too_long: "نشانی خیلی طولانی است" },
-  business_name: { too_long: "نام کسب‌وکار خیلی طولانی است" },
-  industry: { required: "یک حوزه فعالیت انتخاب کنید" },
-  acquisition_channels: {
-    required: "حداقل یک کانال ورود مشتری را انتخاب کنید",
-    too_long: "بیشتر از این گزینه انتخاب نشود؛ فقط کانال‌های اصلی را علامت بزنید",
-    invalid_enum: "یکی از گزینه‌های فهرست را انتخاب کنید",
+  business_name: {
+    required: "نام کسب‌وکار یا تیم را وارد کنید",
+    too_long: "نام کسب‌وکار خیلی طولانی است",
   },
-  primary_problem: { required: "یک گزینه انتخاب کنید" },
+  industry: { required: "یک حوزهٔ فعالیت انتخاب کنید" },
   requested_service: { required: "یک گزینه انتخاب کنید" },
-  preferred_contact: { required: "روش دلخواه تماس را انتخاب کنید" },
-  customer_value_range: {},
+  project_scope: { required: "محدودهٔ کار را انتخاب کنید" },
+  budget_range: { required: "یک بازهٔ بودجه انتخاب کنید" },
+  timeline: { required: "زمان شروع را انتخاب کنید" },
+  details: {
+    required: "کوتاه توضیح دهید چه مسئله‌ای را باید حل کنیم",
+    too_short: "کمی بیشتر توضیح دهید (حداقل ۱۰ نویسه)",
+    too_long: "توضیح خیلی طولانی است",
+  },
 };
 
 export function errorCopyFor(fieldId: string, key: string): string {
   return FIELD_ERROR_COPY[fieldId]?.[key] ?? "";
 }
 
-/** Client-side UX ceiling for the channel multi-select (server stays authoritative). */
-export const MAX_CLIENT_CHANNELS = LEAD_ENUMS.channels.length;
-
 export const CLIENT_PHONE_MAX = CLIENT_PHONE_UX_MAX;
 
-/**
- * Single-field UX check ('' = valid). The lead contract owns digit floor
- * + shape; the ≤15-char phone ceiling stays this module's UX adapter
- * concern (the server length cap is authoritative).
- */
 export function validateJourneyField(fieldId: string, value: string): string {
   if (fieldId === "phone" && leadFieldKey(fieldId, value) === "" && value.trim() !== "") {
     return normalizePhone(value.trim()).length > CLIENT_PHONE_UX_MAX ? "invalid" : "";
   }
   return leadFieldKey(fieldId, value);
 }
-
-/* ------------------------------------------------------------------ */
-/* Payload shaping — what leaves the browser for Web3Forms              */
-/* ------------------------------------------------------------------ */
 
 export interface JourneyValues {
   [fieldId: string]: string | string[];
@@ -197,13 +225,6 @@ export interface JourneyAttribution {
   first_seen_at?: string;
 }
 
-/**
- * Build the lead payload from draft values. Static hosting means there is
- * no server boundary: this object is validated client-side and then sent
- * straight to Web3Forms by `deliverLead`. Deeper qualification (channels,
- * requested service, preferred contact, customer value) is not asked on
- * the first-contact form: it is OMITTED, never guessed.
- */
 export function buildJourneyPayload(
   values: JourneyValues,
   submissionId: string,
@@ -215,23 +236,20 @@ export function buildJourneyPayload(
     const text = Array.isArray(raw) ? "" : String(raw ?? "").trim();
     return text === "" ? undefined : text;
   };
-  const channels = Array.isArray(values.acquisition_channels)
-    ? values.acquisition_channels.filter((id) => typeof id === "string" && id !== "")
-    : [];
   return {
     submission_id: submissionId,
     company_website: honeypot,
     name: String(values.name ?? "").trim(),
     phone: normalizePhone(String(values.phone ?? "")),
     email: optional("email"),
-    preferred_contact: optional("preferred_contact"),
     business_name: optional("business_name"),
     industry: String(values.industry ?? ""),
     website: optional("website"),
-    ...(channels.length > 0 ? { acquisition_channels: channels } : {}),
-    primary_problem: String(values.primary_problem ?? ""),
-    requested_service: optional("requested_service"),
-    customer_value_range: optional("customer_value_range"),
+    requested_service: String(values.requested_service ?? ""),
+    project_scope: String(values.project_scope ?? ""),
+    budget_range: String(values.budget_range ?? ""),
+    timeline: String(values.timeline ?? ""),
+    details: String(values.details ?? "").trim(),
     attribution: {
       landing_page: attribution.landing_page,
       referrer: attribution.referrer,
@@ -245,10 +263,6 @@ export function buildJourneyPayload(
   };
 }
 
-/* ------------------------------------------------------------------ */
-/* Journey phases — the submit state machine's observable statuses      */
-/* ------------------------------------------------------------------ */
-
 export type JourneyPhase =
   | "idle"
   | "unconfigured"
@@ -260,18 +274,8 @@ export type JourneyPhase =
   | "delivery"
   | "done";
 
-/** Map a failed delivery attempt to its banner phase. */
 export function phaseAfterDelivery(rateLimited: boolean): JourneyPhase {
   return rateLimited ? "rate" : "delivery";
 }
 
-/* ------------------------------------------------------------------ */
-/* Delivery-safe rendering — one renderer behind the journey seam       */
-/* ------------------------------------------------------------------ */
-
 export { labelOf, labelsOf, safeText };
-
-/** Comma-joined labels for a multi-select id list. */
-export function channelLabels(ids: unknown): string {
-  return labelsOf("channels", ids);
-}

@@ -1,47 +1,20 @@
 ---
-/**
- * Homepage (2026-10 focus pass — fifth review, docs/DESIGN.md §0/§3.7).
- *
- * The page is deliberately short. The first viewport answers: what
- * Noveno does, who it is for, what outcome it serves, what to do next.
- * Structure (each section earns its place):
- *   hero      → the thesis line + one primary action + brand artwork
- *   problem   → the leak, in three lines
- *   how       → three steps + the real audit-UI surface (real proof)
- *   proof     → two real project previews with honest labels
- *   blog      → an index of the real published writing (DESIGN §3.8,
- *               eighth review — the owner put /blog back in the header and
- *               on this page; it sits here, between proof and price)
- *   offers    → three tiers, تومان starting prices, validity note
- *   founder   → دانیال رشیدی, founder-led trust, no invented bio
- *   faq       → the five real objections, short answers
- *   CTA       → brand-led finish
- *
- * Removed in this pass (their substance lives on the page that owns it):
- * a separate process section, the six-principles grid, and the fit list.
- * The blog teaser is no longer one of them: the eighth review restored one
- * blog section (see §3.8 and the block below). No unverified metric,
- * dashboard, or percentage appears anywhere; there is no measured client
- * data behind one.
- */
-
 import PageLayout from "../layouts/PageLayout.astro";
 import Button from "../components/ui/Button.astro";
 import SectionHeader from "../components/layout/SectionHeader.astro";
 import CTASection from "../components/layout/CTASection.astro";
-import OfferRow from "../components/business/OfferRow.astro";
 import WorkCard from "../components/business/WorkCard.astro";
 import FAQItem from "../components/ui/FAQItem.astro";
-import ChannelLink from "../components/ui/ChannelLink.astro";
 import ArrowLink from "../components/ui/ArrowLink.astro";
+import PriceTag from "../components/business/PriceTag.astro";
 import HeroArtwork from "../components/brand/HeroArtwork.astro";
 import BlogIndexRow from "../components/business/BlogIndexRow.astro";
-import SelfCheck from "../components/business/SelfCheck.astro";
 import { getCollection } from "astro:content";
 import { previewFor } from "../data/work-previews";
 import { formatFaDate, readingMinutes } from "../data/blog";
 import { publishedBlog, publishedWork } from "../data/published";
-import { imageUrl } from "../generated/image-manifest";
+import { SERVICE_PAGES } from "../data/services";
+import { exchangeRateNote, packageById, resolvePricingDisplay, PRICING_BASE_NOTE } from "../data/pricing";
 import {
   HERO_HEADLINE,
   HERO_KICKER,
@@ -51,65 +24,47 @@ import {
   SECONDARY_CTA_LABEL,
   CTA_URL,
   CONTACT,
-  OFFERS,
-  HOW_IT_WORKS,
   HOME_FAQ,
-  PRIORITY_SEGMENTS,
-  PRICING_NOTE,
   FOUNDER,
+  FOCUS_MARKETS,
   toFaDigits,
 } from "../data/site";
 
-/**
- * The two homepage proof entries are an editorial choice, not a sort
- * order: the two newest language-learning builds lead the proof section.
- * A slug that is not published falls back to the newest published entry,
- * so the section can never render empty.
- */
+const pricing = resolvePricingDisplay({
+  rate: import.meta.env.PUBLIC_USD_IRR_RATE,
+  rateDate: import.meta.env.PUBLIC_USD_IRR_RATE_DATE,
+  source: import.meta.env.PUBLIC_USD_IRR_RATE_SOURCE,
+  now: new Date(),
+});
+
+const priceTeasers = ["discovery", "education_platform", "custom_software"]
+  .map((id) => packageById(id))
+  .filter((pkg): pkg is NonNullable<typeof pkg> => Boolean(pkg));
+
 const published = publishedWork(await getCollection("work"));
-/* The homepage proof pair leads with Kidotalks, then Fast English. Edit
-   this array to change which two lead the proof section. */
-const HOMEPAGE_PROOF = ["kidotalks", "fastenglish-podcast"];
-const proofEntries = HOMEPAGE_PROOF.map((id) => published.find((e) => e.id === id)).filter(
+const HOMEPAGE_PROOF = ["fastenglish-podcast", "kidotalks"];
+const proofEntries = HOMEPAGE_PROOF.map((id) => published.find((entry) => entry.id === id)).filter(
   (entry): entry is NonNullable<typeof entry> => Boolean(entry),
 );
 if (proofEntries.length < 2) {
-  proofEntries.push(...published.filter((e) => !proofEntries.includes(e)).slice(0, 2 - proofEntries.length));
+  proofEntries.push(
+    ...published.filter((entry) => !proofEntries.includes(entry)).slice(0, 2 - proofEntries.length),
+  );
 }
 
 const jalali = (date: Date) =>
   new Intl.DateTimeFormat("fa-IR", { year: "numeric", month: "long" }).format(date);
 
-/* Editorial numerals ۰۱ … */
 const faIndex = (i: number) => toFaDigits(String(i + 1).padStart(2, "0"));
 
-/* Real product surface — the lead form, captured from this site's own
-   production build (docs/IMAGERY.md). Content-hashed URLs via the image
-   manifest — never hard-coded paths. */
-const FORM_SHOT = {
-  w1440: imageUrl("work/noveno-website-audit.webp"),
-  w720: imageUrl("work/noveno-website-audit-800.webp"),
-  alt: "فرم درخواست بررسی در وب‌سایت نوونو — نام، شماره تماس، نوع کسب‌وکار و نشانی سایت یا اینستاگرام",
-  caption: "نمونه واقعی از فرم نوونو: پنج سؤال کوتاه، بعد تماس.",
-};
-const FORM_SRCSET = `${FORM_SHOT.w1440} 1440w, ${FORM_SHOT.w720} 720w`;
-
-/* The four hero stages — typography + geometry, never a diagram. The
-   detail line is what happens at that step, not a promise; it is hidden
-   below `sm` so the mobile first viewport stays with the thesis and one
-   action (DESIGN §0). */
 const HERO_STAGES = [
-  { label: "توجه", detail: "از دایرکت، گوگل و معرفی" },
-  { label: "درخواست", detail: "فرم، تماس یا پیام" },
-  { label: "ثبت", detail: "با منبع و وضعیت مشخص" },
-  { label: "پیگیری", detail: "تا تصمیم نهایی" },
+  { label: "گفت‌وگو", detail: "۱۵ دقیقه، بدون تعهد" },
+  { label: "تحلیل", detail: "نقشه، ریسک، برآورد" },
+  { label: "ساخت", detail: "مرحله‌های قابل آزمون" },
+  { label: "تحویل", detail: "مستندات و پشتیبانی" },
 ];
 
-/* Blog section (DESIGN §3.8, eighth review). The homepage shows an index of
-   the real published writing — never a draft, never a placeholder row —
-   ordered exactly like /blog (newest first). Four rows is enough to read as
-   a body of work; /blog owns the full archive. */
-const BLOG_ROWS = 4;
+const BLOG_ROWS = 3;
 const blogPublished = publishedBlog(await getCollection("blog"));
 const blogEntries = blogPublished.slice(0, BLOG_ROWS).map((entry) => ({
   id: entry.id,
@@ -120,42 +75,41 @@ const blogEntries = blogPublished.slice(0, BLOG_ROWS).map((entry) => ({
   readingLabel: `${toFaDigits(readingMinutes(entry.body ?? ""))} دقیقه مطالعه`,
 }));
 const blogTotal = toFaDigits(blogPublished.length);
+const otherServices = SERVICE_PAGES.filter(
+  (page) => !FOCUS_MARKETS.some((market) => market.href === `/services/${page.slug}`),
+);
 ---
 
 <PageLayout
-  title="سیستم جذب مشتری برای کسب‌وکارهای خدماتی | نوونو"
-  description="نوونو برای کسب‌وکارهای خدماتی ایرانی مسیر جذب مشتری را می‌سازد؛ از بازدید تا ثبت درخواست و پیگیری. بررسی اولیه رایگان است."
+  title="نرم‌افزار اختصاصی برای آموزش، صنعت و فروش | نوونو"
+  description="نوونو استودیوی مستقل نرم‌افزار است؛ پلتفرم آموزشی، سامانهٔ صنعتی و B2B، فروشگاه و نرم‌افزار اختصاصی می‌سازد. نمونه‌کارها و قیمت پایه."
   path="/"
   ogImage="/og.png"
-  ogImageAlt="نوونو — سیستم جذب مشتری برای کسب‌وکارهای خدماتی"
+  ogImageAlt="نوونو، استودیوی مستقل نرم‌افزار برای آموزش، صنعت و فروش"
 >
-  <!-- LCP is the hero headline text (Estedad is preloaded in BaseLayout);
-       the hero carries NO raster media — the brand artwork is one
-       inline SVG. Real product screenshots below the fold stay lazy. -->
-
-  <!-- ============ Hero — thesis, audience, action ============ -->
-  <!-- The hero is one continuous field: an ambient 80px grid on the
-       section (masked toward the artwork side), the recomposed signal
-       artwork, and the four-stage rail closing the band. No raster,
-       no new JavaScript; the headline stays the LCP element. -->
   <section aria-labelledby="hero-title" class="hero-field" data-hero-parallax>
     <div class="mx-auto max-w-[1200px] px-5 sm:px-8">
-      <div class="grid items-center gap-10 pb-10 pt-10 sm:pt-12 lg:grid-cols-12 lg:gap-10 lg:pb-14 lg:pt-16">
-        <!-- Primary side: kicker + thesis + one primary action (right, RTL-first) -->
+      <div class="grid items-center gap-8 pb-8 pt-10 sm:pt-12 lg:grid-cols-12 lg:gap-10 lg:pb-12 lg:pt-16">
         <div class="flex flex-col items-start lg:col-span-6">
           <p class="text-ui font-medium text-text-faint">{HERO_KICKER}</p>
           <span data-hero-accent class="mt-3 block h-0.5 w-8 rounded-full bg-primary" aria-hidden="true"
           ></span>
           <h1 id="hero-title" class="mt-4 text-display text-text">{HERO_HEADLINE}</h1>
-          <p class="mt-6 max-w-xl text-lead text-text-muted">{HERO_LEAD}</p>
-          {
-            /* One primary action per section (DESIGN §0). On desktop the
-              secondary stays a real button beside it; on mobile it drops
-              to a quiet link below the microcopy so the first viewport
-              carries the thesis, one action, and the brand artwork — and
-              the same analytics event still records the click. */
-          }
-          <div class="mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center sm:gap-4">
+          <p class="mt-5 max-w-xl text-lead text-text-muted">{HERO_LEAD}</p>
+          <ul
+            class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-meta text-text-faint"
+            aria-label="کارهای منتشرشده"
+          >
+            <li>کارهای منتشرشده:</li>
+            <li><a href="/work/fastenglish-podcast" class="text-link" dir="ltr">Fast English</a></li>
+            <li aria-hidden="true">·</li>
+            <li><a href="/work/kidotalks" class="text-link" dir="ltr">Kidotalks</a></li>
+            <li aria-hidden="true">·</li>
+            <li><a href="/work/isbatab" class="text-link">ایمن صنعت باتاب</a></li>
+            <li aria-hidden="true">·</li>
+            <li><a href="/work/elsa-hamrah" class="text-link">السا همراه</a></li>
+          </ul>
+          <div class="mt-7 flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center sm:gap-4">
             <Button
               href={CTA_URL}
               size="lg"
@@ -174,7 +128,7 @@ const blogTotal = toFaDigits(blogPublished.length);
             </div>
           </div>
           <p class="mt-4 text-meta text-text-faint">{HERO_MICROCOPY}</p>
-          <div class="mt-3 sm:hidden">
+          <div class="mt-2 sm:hidden">
             <ArrowLink
               href="/work"
               label={SECONDARY_CTA_LABEL}
@@ -183,10 +137,6 @@ const blogTotal = toFaDigits(blogPublished.length);
           </div>
         </div>
 
-        <!-- Visual side: the brand artwork, recomposed as the field's
-             larger system plate. The ambient grid behind it belongs to
-             the section, so the plate reads as structure inside the same
-             surface as the copy — not as a card floating in a column. -->
         <div class="lg:col-span-6">
           <div class="mx-auto max-w-[560px] lg:max-w-none lg:ps-2">
             <HeroArtwork />
@@ -194,11 +144,8 @@ const blogTotal = toFaDigits(blogPublished.length);
         </div>
       </div>
 
-      <!-- The four-stage rail — typography + small squares, not a diagram.
-           It closes the hero band instead of floating under the artwork,
-           so the thesis, the artwork and the path read as one composition. -->
       <div class="hero-stages" data-hero-stages>
-        <ol aria-label="چهار گام مسیر جذب: توجه، درخواست، ثبت، پیگیری">
+        <ol aria-label="چهار گام همکاری: گفت‌وگو، تحلیل، ساخت و تحویل">
           {
             HERO_STAGES.map((stage, i) => (
               <li class="hero-stage">
@@ -217,95 +164,59 @@ const blogTotal = toFaDigits(blogPublished.length);
     </div>
   </section>
 
-  <!-- ============ Problem — three lines, no image, no repeated explanation ============ -->
-  <section class="border-t border-line" aria-labelledby="problem-title">
+  <section class="border-t border-line" aria-labelledby="focus-title">
     <div class="mx-auto max-w-[1200px] px-5 py-14 sm:px-8 lg:py-20">
       <SectionHeader
-        id="problem-title"
-        title="بازدید دارید، ولی درخواست گم می‌شود."
-        lead="توجه پخش است و ثبت نیست. هر درخواست در کانال خودش می‌ماند، پیگیری به حافظه وابسته می‌شود و هیچ‌کس نمی‌گوید کدام کانال مشتری آورده."
+        id="focus-title"
+        kicker="تمرکز ما"
+        title="برای کدام مسئله‌ها ساخته شده‌ایم؟"
+        lead="تمرکز اصلی روی آموزش و صنعت است؛ نرم‌افزار اختصاصی، فروشگاه و اتوماسیون هم از مسیرهای فعال همکاری‌اند."
       />
-      <ol class="grid gap-x-12 gap-y-6 sm:grid-cols-3" data-reveal-stagger>
+      <div class="grid gap-x-12 gap-y-10 sm:grid-cols-2">
         {
-          [
-            "درخواست‌ها در دایرکت، تماس و پیام پراکنده می‌مانند و جای مشخصی برای ثبت ندارند.",
-            "منبع ورودی معلوم نیست؛ بودجهٔ تبلیغ بدون داده خرج می‌شود.",
-            "پیگیری منظم نیست، پس بخشی از درخواست‌ها بی‌صدا از دست می‌رود.",
-          ].map((item, i) => (
-            <li
-              class="border-t-2 border-line pt-5"
-              style="--sweep-weight: 2px"
-              data-reveal-item={i}
-              data-sweep
-            >
-              <span class="text-xl font-extrabold text-text-action tnum">{faIndex(i)}</span>
-              <p class="mt-3 text-body font-medium text-text">{item}</p>
-            </li>
+          FOCUS_MARKETS.map((market, index) => (
+            <article class="border-t border-line pt-5">
+              <div class="flex items-baseline gap-4">
+                <span class="editorial-num" aria-hidden="true">
+                  {faIndex(index)}
+                </span>
+                <h3 class="text-h3 text-text">{market.name}</h3>
+              </div>
+              <p class="mt-3 max-w-xl text-body text-text-muted">{market.text}</p>
+              <ArrowLink href={market.href} label="دیدن این مسیر" class="mt-2" />
+            </article>
           ))
         }
-      </ol>
-    </div>
-  </section>
-
-  <!-- ============ How it works — three steps + the real form ============ -->
-  <section class="border-t border-line" aria-labelledby="how-title">
-    <div class="mx-auto grid max-w-[1200px] gap-12 px-5 py-14 sm:px-8 lg:grid-cols-12 lg:gap-16 lg:py-20">
-      <div class="lg:col-span-6">
-        <!-- The section's heading is a quiet kicker above the steps: the
-             three steps are the argument, and this line only orients the
-             reader after the problem section. -->
-        <h2 id="how-title" class="mb-4 text-ui font-medium text-text-faint">مسیر جذب، مرحله به مرحله</h2>
-        <ol class="flex flex-col" data-reveal-stagger>
+      </div>
+      <div
+        class="mt-12 flex flex-col gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between"
+      >
+        <p class="text-meta text-text-faint">
+          مسیرهای دیگر:
           {
-            HOW_IT_WORKS.map((step, i) => (
-              <li
-                class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 border-t border-line py-7"
-                data-reveal-item={i}
-                data-sweep
-              >
-                <span class="editorial-num">{faIndex(i)}</span>
-                <div class="flex flex-col gap-2">
-                  <h3 class="text-h3 text-text">{step.title}</h3>
-                  <p class="text-body text-text-muted measure-prose">{step.text}</p>
-                </div>
-              </li>
+            otherServices.map((service, index) => (
+              <>
+                {index > 0 && "، "}
+                <a href={`/services/${service.slug}`} class="text-link">
+                  {service.name}
+                </a>
+              </>
             ))
           }
-        </ol>
-      </div>
-
-      <!-- Real product surface: this site's own lead form -->
-      <div class="lg:col-span-6" data-reveal>
-        <figure class="media-figure">
-          <div class="media-frame aspect-[16/10]">
-            <img
-              src={FORM_SHOT.w1440}
-              srcset={FORM_SRCSET}
-              sizes="(min-width: 1024px) 560px, 92vw"
-              width="1440"
-              height="900"
-              loading="lazy"
-              decoding="async"
-              alt={FORM_SHOT.alt}
-            />
-          </div>
-          <figcaption class="media-caption">{FORM_SHOT.caption}</figcaption>
-        </figure>
+        </p>
+        <Button href="/services" variant="secondary">همهٔ راهکارها</Button>
       </div>
     </div>
   </section>
 
-  <!-- ============ Proof — real projects, honest labels ============ -->
   <section class="border-t border-line" aria-labelledby="proof-title">
     <div class="mx-auto max-w-[1200px] px-5 py-14 sm:px-8 lg:py-20">
-      <div data-reveal>
-        <SectionHeader
-          id="proof-title"
-          kicker="نمونه‌کار"
-          title="کاری که ساخته شده"
-          lead="پیش‌نمایش‌ها واقعی‌اند. جایی که هنوز داده‌ای برای نتیجه نداریم، ننویسیم."
-        />
-      </div>
+      <SectionHeader
+        id="proof-title"
+        kicker="نمونه‌کارها"
+        title="محصولاتی که ساخته شده و در دسترس‌اند"
+        lead="دو محصول آموزشی مشتری با مسیر خرید و اشتراک در صدر فهرست آمده‌اند. محصولات مستقل و پروژه‌های صنعتی و فروشگاهی هم در فهرست کامل دیده می‌شوند."
+      />
       <div class="flex flex-col">
         {
           proofEntries.map((entry, index) => (
@@ -313,15 +224,9 @@ const blogTotal = toFaDigits(blogPublished.length);
               kind={entry.data.type}
               title={entry.data.title}
               summary={entry.data.summary}
-              meta={`${entry.data.industry} — ${jalali(entry.data.published_at)}`}
+              meta={`${entry.data.industry}، ${jalali(entry.data.published_at)}`}
               href={`/work/${entry.id}`}
-              outcome={
-                entry.data.type === "project"
-                  ? "نتیجه: در دست اندازه‌گیری"
-                  : entry.data.type === "concept"
-                    ? "نمونه نمایشی — بدون داده عملکردی"
-                    : undefined
-              }
+              engagement={entry.data.type === "concept" ? undefined : entry.data.engagement}
               preview={previewFor(entry.id)}
               featured={index === 0}
               flip={index % 2 === 1}
@@ -329,176 +234,121 @@ const blogTotal = toFaDigits(blogPublished.length);
           ))
         }
         <div class="flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
-          <p class="text-body text-text-muted">
-            مطالعه موردی با داده واقعی، به محض در دسترس بودن منتشر می‌شود.
+          <p class="max-w-xl text-body text-text-muted">
+            هر پروژه با نشانی زنده و قابلیت‌های تحویل‌شده معرفی می‌شود؛ نتیجهٔ مالی فقط با دادهٔ تأییدشده
+            منتشر خواهد شد.
           </p>
-          <Button href="/work" variant="secondary">همه نمونه‌کارها</Button>
+          <Button href="/work" variant="secondary">همهٔ نمونه‌کارها</Button>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ============ Blog — an index of the real published writing ============ -->
+  <section class="border-t border-line" aria-labelledby="founder-title">
+    <div class="mx-auto grid max-w-[1200px] gap-10 px-5 py-14 sm:px-8 lg:grid-cols-12 lg:gap-16 lg:py-20">
+      <div class="flex flex-col items-start gap-5 lg:col-span-5">
+        <p class="text-ui font-medium text-text-faint">استودیوی مستقل</p>
+        <h2 id="founder-title" class="text-h2 text-text">یک مسئول مستقیم، از تحلیل تا تحویل</h2>
+        <p class="text-body text-text-muted">
+          نوونو را {FOUNDER.name} اداره می‌کند؛ پروژه‌ها مستقیم پیش می‌روند و مسئولیت فنی و تحویل در یک نقطه مشخص
+          است. تیم بزرگ‌تر یا سابقه‌ای که اینجا ثبت نشده ادعا نمی‌کنیم.
+        </p>
+        <Button href="/about" variant="secondary">دربارهٔ نوونو</Button>
+      </div>
+      <div class="flex flex-col gap-6 lg:col-span-7">
+        <ul class="flex flex-col border-t border-line">
+          {
+            [
+              "محدوده، خروجی و آزمون پذیرش پیش از ساخت روشن می‌شود.",
+              "پروژه در مرحله‌های کوچک‌تر و قابل آزمون پیش می‌رود.",
+              "کد، داده، دسترسی و مستندات طبق قرارداد تحویل می‌شود.",
+              "طراحی برای اینترنت ناپایدار و ابزارهای قابل جایگزینی.",
+            ].map((item) => (
+              <li class="flex items-start gap-3 border-b border-line py-4 text-body text-text">
+                <span class="mt-3 h-1.5 w-1.5 flex-none rounded-[1px] bg-primary" aria-hidden="true" />
+                {item}
+              </li>
+            ))
+          }
+        </ul>
+        <p class="max-w-2xl text-meta text-text-faint">
+          {FOUNDER.name}، {FOUNDER.role}. {FOUNDER.bio}
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="border-t border-line" aria-labelledby="price-title">
+    <div class="mx-auto max-w-[1200px] px-5 py-14 sm:px-8 lg:py-20">
+      <SectionHeader
+        id="price-title"
+        kicker="قیمت‌ها"
+        title="قیمت پایه، پیش از تعریف محدوده"
+        lead="قیمت‌ها به دلار آمریکا هستند و دامنهٔ نهایی پس از بررسی مشخص می‌شود. برای همهٔ بسته‌ها و معادل ریالی به صفحهٔ قیمت‌ها بروید."
+      />
+      <div class="grid gap-8 border-y border-line py-8 lg:grid-cols-3">
+        {
+          priceTeasers.map((pkg) => (
+            <article class="flex flex-col gap-3 border-t border-line pt-5 lg:border-t-0 lg:border-s lg:border-line lg:ps-6 lg:pt-0 lg:first:border-s-0 lg:first:ps-0">
+              <p class="text-meta font-semibold text-text-action tnum">{pkg.code}</p>
+              <h3 class="text-h3 text-text">{pkg.name}</h3>
+              <PriceTag pkg={pkg} display={pricing} />
+              <p class="text-body text-text-muted">{pkg.scope}</p>
+            </article>
+          ))
+        }
+      </div>
+      <div class="mt-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div class="flex max-w-3xl flex-col gap-1.5">
+          <p class="text-meta text-text-faint">{PRICING_BASE_NOTE}</p>
+          <p class="text-meta text-text-faint">{exchangeRateNote(pricing)}</p>
+        </div>
+        <Button href="/pricing" variant="secondary">همهٔ قیمت‌ها</Button>
+      </div>
+    </div>
+  </section>
+
   <section class="border-t border-line" aria-labelledby="blog-title">
     <div class="mx-auto max-w-[1200px] px-5 py-14 sm:px-8 lg:py-20">
       <SectionHeader
         id="blog-title"
         kicker="وبلاگ"
-        title="مسئله‌های واقعی مسیر جذب را می‌نویسیم"
-        lead="هر نوشته یک گلوگاه مشخص را باز می‌کند: جایی که درخواست گم می‌شود، چه چیزی جواب می‌دهد و کجا نمی‌شود عددی وعده داد."
+        title="یادداشت‌هایی دربارهٔ ساخت و بهبود محصول"
+        lead="تجربه‌های عملی از مسیر جذب، ثبت درخواست، قیمت‌گذاری و تصمیم‌های فنی، بدون وعدهٔ نتیجهٔ تضمینی."
       />
       {
         blogEntries.length > 0 ? (
-          <ol data-reveal-stagger>
+          <ol>
             {blogEntries.map((entry, index) => (
               <BlogIndexRow entry={entry} index={index} lead={index === 0} />
             ))}
           </ol>
         ) : (
-          /* Real empty state: the section keeps its place in the narrative
-             and says what is true. It never renders filler rows. */
-          <div class="flex flex-col items-start gap-4 border-t border-line py-14">
-            <h3 class="text-h3 text-text">هنوز نوشته‌ای منتشر نشده است</h3>
-            <p class="max-w-xl text-body text-text-muted measure-prose">
-              وبلاگ نوونو تازه راه افتاده. اولین نوشته دربارهٔ یکی از همین مسائل مسیر جذب منتشر می‌شود — بدون
-              پرکردن صفحه با محتوای کم‌ارزش.
-            </p>
-          </div>
+          <p class="border-t border-line py-10 text-body text-text-muted">هنوز نوشته‌ای منتشر نشده است.</p>
         )
       }
-      <div class="flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
+      <div class="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
         <p class="text-meta text-text-faint">
-          {
-            blogEntries.length > 0
-              ? /* NBSP inside «فهرست بالا» — at 320px a normal space orphans
-                   the last word onto a line of its own. */
-                `${blogTotal} نوشتهٔ منتشرشده — تازه‌ترین ${toFaDigits(blogEntries.length)} نوشته در فهرست بالا.`
-              : "فهرست کامل نوشته‌ها در وبلاگ نگه داشته می‌شود."
-          }
+          {blogTotal} نوشتهٔ منتشرشده؛ تازه‌ترین {toFaDigits(blogEntries.length)} نوشته در فهرست بالا.
         </p>
-        <Button href="/blog" variant="secondary">همه نوشته‌ها</Button>
+        <Button href="/blog" variant="secondary">همهٔ نوشته‌ها</Button>
       </div>
     </div>
   </section>
 
-  <!-- ============ Offers — three tiers, تومان starting prices ============ -->
-  <section class="border-t border-line" aria-labelledby="offers-title">
-    <div class="mx-auto max-w-[1200px] px-5 py-14 sm:px-8 lg:py-20">
-      <SectionHeader
-        id="offers-title"
-        kicker="همکاری"
-        title="سه بسته، با قیمت شروع مشخص"
-        lead="هر بسته برای یک وضعیت مشخص است. اگر نمی‌دانید کدام لازم دارید، در بررسی اولیه با هم مشخص می‌کنیم."
-      />
-      <div class="border-b border-line" data-reveal-stagger>
-        {
-          OFFERS.map((offer, index) => (
-            <OfferRow
-              offer={offer}
-              index={index}
-              compact
-              href={offer.id === "landing" ? CTA_URL : "/pricing"}
-            />
-          ))
-        }
-      </div>
-      <div class="mt-6 flex flex-wrap items-center justify-between gap-4">
-        <p class="max-w-3xl text-meta text-text-faint">{PRICING_NOTE}</p>
-        <Button href="/pricing" variant="secondary">همه جزئیات و بسته‌های ماهانه</Button>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ Self-check — six statements, counted locally ============ -->
-  <!-- CSS-only interactivity: real checkboxes, a CSS counter and three
-       `:has()` notes. Nothing is submitted or stored, and the section
-       says so. It replaces the generic segment grid with something the
-       visitor can actually use. -->
-  <section class="border-t border-line" aria-labelledby="selfcheck-title">
-    <div class="mx-auto grid max-w-[1200px] gap-10 px-5 py-14 sm:px-8 lg:grid-cols-12 lg:gap-16 lg:py-20">
-      <div class="flex flex-col items-start gap-6 lg:col-span-5">
-        <SectionHeader
-          id="selfcheck-title"
-          kicker="خودارزیابی"
-          title="مسیر جذب شما کدام قدم را ندارد؟"
-          lead="شش جملهٔ کوتاه. هر کدام را که در کسب‌وکار شما درست است علامت بزنید؛ همان لحظه می‌بینید کدام بخش مسیر خالی است."
-        />
-        <p class="text-meta text-text-faint">
-          برای {PRIORITY_SEGMENTS.map((segment) => segment.name).join("، ")} — مسئله در هر سه یکی است: درخواست هست،
-          ولی مسیر ندارد.
-        </p>
-      </div>
-      <div class="lg:col-span-7" data-reveal-stagger>
-        <SelfCheck />
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ Founder — founder-led trust, no invented biography ============ -->
-  <section class="border-t border-line" aria-labelledby="founder-title">
-    <div class="mx-auto grid max-w-[1200px] gap-10 px-5 py-14 sm:px-8 lg:grid-cols-12 lg:gap-16 lg:py-20">
-      <div class="flex flex-col items-start gap-5 lg:col-span-7">
-        <p class="text-ui font-medium text-text-faint">بنیان‌گذار</p>
-        <h2 id="founder-title" class="text-h2 text-text">
-          {FOUNDER.name} — {FOUNDER.role}
-        </h2>
-        <p class="max-w-2xl text-body text-text-muted">{FOUNDER.bio}</p>
-        <p class="max-w-2xl text-body text-text-muted">
-          همین وب‌سایت با همان روالی ساخته شده که برای مشتری اجرا می‌شود: مسیر روشن، ثبت درخواست، اندازه‌گیری
-          و پیگیری.
-        </p>
-        <Button href="/about" variant="secondary">درباره نوونو</Button>
-      </div>
-      <div class="flex flex-col gap-3 lg:col-span-5">
-        <p class="text-meta text-text-faint">اگر ترجیح می‌دهید صحبت کنید</p>
-        <ul class="flex flex-col border-t border-line pt-1">
-          <li>
-            <ChannelLink
-              icon="phone"
-              label={CONTACT.phone}
-              value="تماس"
-              href={CONTACT.phoneHref}
-              event={{ name: "phone_click", payload: { section: "founder" } }}
-            />
-          </li>
-          <li>
-            <ChannelLink
-              icon="whatsapp"
-              label="واتساپ"
-              href={CONTACT.whatsappHref}
-              external
-              event={{ name: "messaging_click", payload: { section: "founder", channel: "whatsapp" } }}
-            />
-          </li>
-          <li>
-            <ChannelLink
-              icon="telegram"
-              label="تلگرام"
-              href={CONTACT.telegramHref}
-              external
-              event={{ name: "messaging_click", payload: { section: "founder", channel: "telegram" } }}
-            />
-          </li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ FAQ — the real objections, short answers ============ -->
   <section class="border-t border-line" aria-labelledby="faq-title">
     <div class="mx-auto grid max-w-[1200px] gap-10 px-5 py-14 sm:px-8 lg:grid-cols-12 lg:gap-16 lg:py-20">
       <div class="flex flex-col items-start gap-5 lg:col-span-4">
         <SectionHeader id="faq-title" kicker="پرسش‌ها" title="چیزهایی که معمولاً پرسیده می‌شود" />
         <Button href={CTA_URL} variant="secondary">{PRIMARY_CTA_LABEL}</Button>
       </div>
-      <div class="lg:col-span-8" data-reveal>
-        <div class="border-t border-line" data-sweep>
+      <div class="lg:col-span-8">
+        <div class="border-t border-line">
           {HOME_FAQ.map((item, index) => <FAQItem question={item.q} answer={item.a} open={index === 0} />)}
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ============ Final CTA — brand-led finish ============ -->
   <CTASection brand />
 </PageLayout>
