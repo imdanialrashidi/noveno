@@ -16,7 +16,7 @@ export function initMobileMenu(
   let open = false;
   let closeTimer: number | undefined;
 
-  function setOpen(next: boolean) {
+  function setOpen(next: boolean, returnFocus = true) {
     if (open === next) return;
     open = next;
     trigger.setAttribute("aria-expanded", String(next));
@@ -31,6 +31,7 @@ export function initMobileMenu(
       // after removing `hidden` can fail because the style recalc has not
       // run yet (measured: focus stayed on the trigger).
       requestAnimationFrame(() => {
+        if (!open) return;
         panel.classList.add("menu-open");
         const first = panel.querySelector<HTMLElement>("a, button");
         first?.focus({ preventScroll: true });
@@ -40,9 +41,9 @@ export function initMobileMenu(
       // Re-apply `hidden` after the close transition (or a bounded
       // fallback if transitionend never fires, e.g. display changes).
       const finish = () => {
-        if (open) return; // reopened before the close completed
+        if (open || panel.hidden) return;
         panel.hidden = true;
-        trigger.focus({ preventScroll: true });
+        if (returnFocus) trigger.focus({ preventScroll: true });
       };
       panel.addEventListener("transitionend", () => finish(), { once: true });
       closeTimer = window.setTimeout(finish, 300);
@@ -55,13 +56,20 @@ export function initMobileMenu(
       setOpen(false);
     }
   };
+  const onFocusIn = (event: FocusEvent) => {
+    if (open && event.target instanceof Node && !trigger.closest("header")?.contains(event.target)) {
+      setOpen(false, false);
+    }
+  };
   const onTriggerClick = () => setOpen(!open);
 
   trigger.addEventListener("click", onTriggerClick);
+  document.addEventListener("focusin", onFocusIn);
   document.addEventListener("keydown", onKeydown);
 
   return () => {
     trigger.removeEventListener("click", onTriggerClick);
+    document.removeEventListener("focusin", onFocusIn);
     document.removeEventListener("keydown", onKeydown);
     window.clearTimeout(closeTimer);
     close();
