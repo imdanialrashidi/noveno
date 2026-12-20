@@ -2,7 +2,7 @@
  * Mobile menu (DESIGN §8, §9.2) — framework-free.
  * - trigger (≤44px) toggles the panel; Escape closes; focus returns to
  *   the trigger; the panel is hidden from the a11y tree while closed.
- * - The mobile sticky header keeps its CTA outside the panel.
+ * - The panel scrolls independently below the sticky header.
  * - Open/close is a lightweight opacity+translate transition (motion
  *   layer); `hidden` is applied only AFTER the close transition ends so
  *   the fade-out is never cut by display:none. Reduced motion zeroes
@@ -24,6 +24,7 @@ export function initMobileMenu(
 
     if (next) {
       panel.hidden = false;
+      panel.scrollTop = 0;
       // Let the browser compute the initial (hidden) style first, then
       // transition to the open state — never a flash of the final state.
       // Focus must move inside the same frame: focusing an element right
@@ -32,7 +33,7 @@ export function initMobileMenu(
       requestAnimationFrame(() => {
         panel.classList.add("menu-open");
         const first = panel.querySelector<HTMLElement>("a, button");
-        first?.focus();
+        first?.focus({ preventScroll: true });
       });
     } else {
       panel.classList.remove("menu-open");
@@ -41,7 +42,7 @@ export function initMobileMenu(
       const finish = () => {
         if (open) return; // reopened before the close completed
         panel.hidden = true;
-        trigger.focus();
+        trigger.focus({ preventScroll: true });
       };
       panel.addEventListener("transitionend", () => finish(), { once: true });
       closeTimer = window.setTimeout(finish, 300);

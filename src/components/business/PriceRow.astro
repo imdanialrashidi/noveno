@@ -1,16 +1,16 @@
 ---
-import type { PricePackage, PricingDisplay } from "../../data/pricing";
+import type { PricePackage } from "../../data/pricing";
 import ArrowLink from "../ui/ArrowLink.astro";
 import PriceTag from "./PriceTag.astro";
 
 interface Props {
   pkg: PricePackage;
-  display: PricingDisplay;
+
   showScope?: boolean;
   linkLabel?: string;
 }
 
-const { pkg, display, showScope = true, linkLabel = "درخواست این پروژه" } = Astro.props;
+const { pkg, showScope = true, linkLabel = "درخواست این پروژه" } = Astro.props;
 ---
 
 <article
@@ -28,7 +28,7 @@ const { pkg, display, showScope = true, linkLabel = "درخواست این پر�
     </div>
     {showScope && <p class="max-w-2xl text-body text-text-muted">{pkg.scope}</p>}
   </div>
-  <PriceTag pkg={pkg} display={display} />
+  <PriceTag pkg={pkg} />
   <ArrowLink
     href={`/audit?service=${pkg.service}`}
     label={linkLabel}

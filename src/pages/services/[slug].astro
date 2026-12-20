@@ -1,7 +1,6 @@
 ---
 import ServicePage from "../../components/business/ServicePage.astro";
 import { SERVICE_PAGES, getServicePage } from "../../data/services";
-import { resolvePricingDisplay } from "../../data/pricing";
 
 export function getStaticPaths() {
   return SERVICE_PAGES.map((service) => ({
@@ -13,13 +12,6 @@ export function getStaticPaths() {
 const { slug } = Astro.props;
 const service = getServicePage(slug);
 if (!service) throw new Error(`Unknown service page: ${slug}`);
-
-const pricing = resolvePricingDisplay({
-  rate: import.meta.env.PUBLIC_USD_IRR_RATE,
-  rateDate: import.meta.env.PUBLIC_USD_IRR_RATE_DATE,
-  source: import.meta.env.PUBLIC_USD_IRR_RATE_SOURCE,
-  now: new Date(),
-});
 ---
 
-<ServicePage service={service} pricing={pricing} />
+<ServicePage service={service} />

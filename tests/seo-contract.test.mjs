@@ -242,22 +242,16 @@ test("built audit page leaks no secret env names or placeholder keys", () => {
   }
 });
 
-test("audit form renders the honeypot trap (security review MAJOR-1)", () => {
+test("project contact cannot collect or submit form data", () => {
   const html = fs.readFileSync(path.join(dist, "audit", "index.html"), "utf8");
-  assert.match(html, /name="company_website"/, "honeypot input must be rendered");
-  assert.match(html, /tabindex="-1"/, "honeypot must be excluded from tab order");
-  assert.match(html, /autocomplete="off"/, "honeypot must not autofill");
-  assert.match(html, /aria-hidden="true"/, "honeypot must be hidden from AT");
+  assert.doesNotMatch(html, /<form\b|<input\b|<textarea\b|web3forms|access_key/i);
 });
 
-test("thank-you page ships the pre-paint guard script (reviewer MAJOR)", () => {
+test("old confirmation links never imply a message was sent", () => {
   const html = fs.readFileSync(path.join(dist, "audit", "thank-you", "index.html"), "utf8");
-  assert.match(
-    html,
-    /noveno:audit:done/,
-    "thank-you must contain the data-audit-done head script (guard regression guard)",
-  );
-  assert.ok(html.includes("data-audit-done"), "the head script must set the data-audit-done attribute");
+  assert.doesNotMatch(html, /درخواست شما ثبت شد|ثبت درخواست را تأیید کرد/);
+  assert.match(html, /noindex/);
+  assert.match(html, /href="\/audit"/);
 });
 
 /**

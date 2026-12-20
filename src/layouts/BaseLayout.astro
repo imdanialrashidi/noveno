@@ -125,21 +125,9 @@ const websiteJsonLd = JSON.stringify({
 </html>
 
 <script>
-  // Acquisition telemetry + motion — idle-deferred to keep the main
-  // thread free for FCP/LCP and to cut TBT. Attribution capture is
-  // inlined eagerly (sessionStorage write is <1ms), everything else
-  // waits for idle so it never blocks first paint or input.
-  import { captureAttribution } from "../scripts/analytics";
-  import { initAnalytics } from "../scripts/analytics";
   import { initReveal, initStagger, initHeroStages, initHeroParallax } from "../scripts/motion";
-  try { captureAttribution(); } catch {}
-  // Hero moment runs immediately — it's above-the-fold, transform-only,
-  // and the settled state is the natural frame; delaying it would make
-  // the strip pop late. Everything else (analytics wiring, below-fold
-  // reveals, parallax) can wait for idle so it never blocks FCP/LCP.
   try { initHeroStages(); } catch {}
   function runDeferred() {
-    try { initAnalytics(); } catch {}
     try { initReveal(); } catch {}
     try { initStagger(); } catch {}
     try { initHeroParallax(); } catch {}

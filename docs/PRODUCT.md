@@ -35,19 +35,11 @@ and next action.
 
 - Measurable outcome: **qualified project inquiries** through `/audit`.
 - Primary path: understand the studio → inspect a relevant market/service page
-  and real work → see transparent base pricing and engagement model → submit a
-  project inquiry or use direct contact.
-- Riskiest assumption: a high-intent visitor will complete the longer
-  qualification form rather than call/message. _Assumed, not yet validated._
-- Smallest experiment: launch, then review inquiry quality, completion rate, and
-  direct-contact fallback use manually from provider-accepted emails.
+  and real work → compare prices → message Noveno. Review inquiry quality manually.
 
 ## Must-have user flows
 
-1. **Project inquiry:** homepage/service/work/pricing → `/audit` (prefilled
-   service when deep-linked) → browser validation → one Web3Forms POST with a
-   stable submission id → provider-confirmed acceptance → `/audit/thank-you`.
-   Provider acceptance is not the same as inbox delivery; the UI says so.
+1. **Project inquiry:** /audit offers a copyable brief and direct WhatsApp and Telegram links. Only a known service can prefill the brief. Visitors complete and send it in their chosen messenger.
 2. **Direct contact fallback:** phone, WhatsApp, Telegram, email, and Instagram
    remain reachable in the header/footer or contact page.
 3. **Proof journey:** `/work` prioritizes Fast English and Kidotalks, separates
@@ -55,9 +47,7 @@ and next action.
 4. **Commercial pages:** `/services` hub + dedicated service pages cover
    education, industrial/B2B, custom software, e-commerce/automation,
    acquisition, agency partnership, and maintenance.
-5. **Pricing:** `/pricing` owns the full USD base-price catalogue with optional,
-   validated, clearly labelled toman equivalents; service pages show relevant
-   price expectations without duplicating the full catalogue.
+5. **Pricing:** /pricing owns the fixed toman catalogue. Home and service pages show relevant packages.
 
 ## Non-goals
 
@@ -78,13 +68,8 @@ and next action.
 - [ ] Portfolio labels distinguish client work from independent products; case
       studies describe context, role, delivered capabilities, and honest
       outcome status without fabricated metrics.
-- [ ] Pricing is centralized, USD-based, and optionally shows toman from a
-      valid/fresh build-time rate; missing, invalid, and stale rates never show
-      a conversion.
-- [ ] Inquiry form captures contact/business, service, scope, budget range,
-      timeline, and need; supports Persian/Latin digits; has accessible
-      validation, draft recovery, duplicate-click protection, truthful failure
-      states, and no PII in URLs/logs/analytics.
+- [ ] All public packages use Persian digits, toman and clear monthly or project units.
+- [ ] The brief covers contact, business, service, scope, need, budget and timing. No form, submission or success claim. Contact links work without JavaScript.
 - [ ] Public routes remain Persian, RTL, static, crawlable, canonical,
       sitemap-complete, with structured data and social metadata.
 - [ ] WCAG 2.2 AA target holds for keyboard, focus, forms, contrast, reflow,
@@ -100,13 +85,7 @@ and next action.
 - Lead data (name, phone, email, business info, project details, attribution)
   is personal and business-sensitive; never expose it in URLs, logs, analytics,
   or public artifacts.
-- Web3Forms access key is public by design. Browser validation is UX, not a
-  server trust boundary; the hidden honeypot and human review are the abuse
-  mitigations.
-- The form posts once per explicit user action; a manual retry reuses the
-  stable submission id so duplicate emails can be recognized.
-- Privacy page states what is collected, why, how it is delivered, retention
-  dependency on email/Web3Forms, and correction/deletion path.
+- Never append message content to external URLs. Explain messaging and deletion options on the privacy page.
 - Pricing display must not present stale FX as current or expose internal costs
   or margins.
 
@@ -122,13 +101,10 @@ and next action.
 
 ## Measurement and operations
 
-- Primary event: `audit_submitted` after provider-confirmed acceptance.
-- There is no analytics ingest endpoint; attribution rides with the lead email.
-- Operational review: founder reviews provider-accepted emails manually;
-  duplicate detection uses `submission_id`.
+- Review messages directly. The site cannot confirm message delivery.
 
 ## Open decisions
 
 - Whether to add a real analytics destination later.
 - Whether paid discovery or package pricing needs adjustment based on inquiry
-  quality; current public values come from the pricing reference.
+  quality. The public catalogue is maintained in src/data/pricing.ts.

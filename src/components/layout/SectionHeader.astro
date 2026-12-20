@@ -22,7 +22,7 @@ const { title, lead, id, kicker } = Astro.props;
 ---
 
 <div class="mb-10 lg:mb-14">
-  {kicker && <p class="mb-3 text-ui font-medium text-text-faint">{kicker}</p>}
-  <h2 id={id} class="text-h2 border-b border-line pb-6 text-text" data-sweep="bottom">{title}</h2>
+  {kicker && <p class="mb-3 eyebrow">{kicker}</p>}
+  <h2 id={id} class="text-h2 scroll-mt-24 pb-3 text-text" data-sweep="bottom">{title}</h2>
   {lead && <p class="mt-6 text-lead text-text-muted measure-prose">{lead}</p>}
 </div>

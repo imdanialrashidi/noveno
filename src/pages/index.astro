@@ -14,7 +14,7 @@ import { previewFor } from "../data/work-previews";
 import { formatFaDate, readingMinutes } from "../data/blog";
 import { publishedBlog, publishedWork } from "../data/published";
 import { SERVICE_PAGES } from "../data/services";
-import { exchangeRateNote, packageById, resolvePricingDisplay, PRICING_BASE_NOTE } from "../data/pricing";
+import { packageById, PRICING_BASE_NOTE } from "../data/pricing";
 import {
   HERO_HEADLINE,
   HERO_KICKER,
@@ -23,19 +23,11 @@ import {
   PRIMARY_CTA_LABEL,
   SECONDARY_CTA_LABEL,
   CTA_URL,
-  CONTACT,
   HOME_FAQ,
   FOUNDER,
   FOCUS_MARKETS,
   toFaDigits,
 } from "../data/site";
-
-const pricing = resolvePricingDisplay({
-  rate: import.meta.env.PUBLIC_USD_IRR_RATE,
-  rateDate: import.meta.env.PUBLIC_USD_IRR_RATE_DATE,
-  source: import.meta.env.PUBLIC_USD_IRR_RATE_SOURCE,
-  now: new Date(),
-});
 
 const priceTeasers = ["discovery", "education_platform", "custom_software"]
   .map((id) => packageById(id))
@@ -89,52 +81,39 @@ const otherServices = SERVICE_PAGES.filter(
 >
   <section aria-labelledby="hero-title" class="hero-field" data-hero-parallax>
     <div class="mx-auto max-w-[1200px] px-5 sm:px-8">
-      <div class="grid items-center gap-8 pb-8 pt-10 sm:pt-12 lg:grid-cols-12 lg:gap-10 lg:pb-12 lg:pt-16">
+      <div class="grid items-center gap-5 pb-8 pt-7 sm:pt-10 lg:grid-cols-12 lg:gap-10 lg:pb-10 lg:pt-12">
         <div class="flex flex-col items-start lg:col-span-6">
-          <p class="text-ui font-medium text-text-faint">{HERO_KICKER}</p>
-          <span data-hero-accent class="mt-3 block h-0.5 w-8 rounded-full bg-primary" aria-hidden="true"
-          ></span>
+          <p class="eyebrow">{HERO_KICKER}</p>
           <h1 id="hero-title" class="mt-4 text-display text-text">{HERO_HEADLINE}</h1>
           <p class="mt-5 max-w-xl text-lead text-text-muted">{HERO_LEAD}</p>
+          <div class="mt-5 flex w-full items-center gap-2 sm:w-auto sm:gap-4">
+            <Button
+              href={CTA_URL}
+              size="lg"
+              class="flex-1 max-sm:px-2 sm:flex-none"
+              data={{ "data-event": "primary_cta_click", "data-event-payload": '{"section":"hero"}' }}
+              >{PRIMARY_CTA_LABEL}</Button
+            >
+
+            <Button
+              href="/work"
+              class="flex-1 max-sm:px-2 sm:flex-none"
+              variant="secondary"
+              size="lg"
+              data={{ "data-event": "secondary_cta_click", "data-event-payload": '{"section":"hero"}' }}
+              >{SECONDARY_CTA_LABEL}</Button
+            >
+          </div>
+          <p class="mt-3 text-meta text-text-faint">{HERO_MICROCOPY}</p>
           <ul
-            class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-meta text-text-faint"
+            class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-meta text-text-faint"
             aria-label="کارهای منتشرشده"
           >
             <li>کارهای منتشرشده:</li>
             <li><a href="/work/fastenglish-podcast" class="text-link" dir="ltr">Fast English</a></li>
             <li aria-hidden="true">·</li>
             <li><a href="/work/kidotalks" class="text-link" dir="ltr">Kidotalks</a></li>
-            <li aria-hidden="true">·</li>
-            <li><a href="/work/isbatab" class="text-link">ایمن صنعت باتاب</a></li>
-            <li aria-hidden="true">·</li>
-            <li><a href="/work/elsa-hamrah" class="text-link">السا همراه</a></li>
           </ul>
-          <div class="mt-7 flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center sm:gap-4">
-            <Button
-              href={CTA_URL}
-              size="lg"
-              class="w-full sm:w-auto"
-              data={{ "data-event": "primary_cta_click", "data-event-payload": '{"section":"hero"}' }}
-              >{PRIMARY_CTA_LABEL}</Button
-            >
-            <div class="hidden sm:block">
-              <Button
-                href="/work"
-                variant="secondary"
-                size="lg"
-                data={{ "data-event": "secondary_cta_click", "data-event-payload": '{"section":"hero"}' }}
-                >{SECONDARY_CTA_LABEL}</Button
-              >
-            </div>
-          </div>
-          <p class="mt-4 text-meta text-text-faint">{HERO_MICROCOPY}</p>
-          <div class="mt-2 sm:hidden">
-            <ArrowLink
-              href="/work"
-              label={SECONDARY_CTA_LABEL}
-              data={{ "data-event": "secondary_cta_click", "data-event-payload": '{"section":"hero"}' }}
-            />
-          </div>
         </div>
 
         <div class="lg:col-span-6">
@@ -169,7 +148,7 @@ const otherServices = SERVICE_PAGES.filter(
       <SectionHeader
         id="focus-title"
         kicker="تمرکز ما"
-        title="برای کدام مسئله‌ها ساخته شده‌ایم؟"
+        title="برای آموزش و صنعت چه می‌سازیم؟"
         lead="تمرکز اصلی روی آموزش و صنعت است؛ نرم‌افزار اختصاصی، فروشگاه و اتوماسیون هم از مسیرهای فعال همکاری‌اند."
       />
       <div class="grid gap-x-12 gap-y-10 sm:grid-cols-2">
@@ -209,13 +188,13 @@ const otherServices = SERVICE_PAGES.filter(
     </div>
   </section>
 
-  <section class="border-t border-line" aria-labelledby="proof-title">
+  <section class="border-t border-line bg-surface-soft" aria-labelledby="proof-title">
     <div class="mx-auto max-w-[1200px] px-5 py-14 sm:px-8 lg:py-20">
       <SectionHeader
         id="proof-title"
         kicker="نمونه‌کارها"
-        title="محصولاتی که ساخته شده و در دسترس‌اند"
-        lead="دو محصول آموزشی مشتری با مسیر خرید و اشتراک در صدر فهرست آمده‌اند. محصولات مستقل و پروژه‌های صنعتی و فروشگاهی هم در فهرست کامل دیده می‌شوند."
+        title="دو نمونه از محصولات آموزشی"
+        lead="مسیر خرید، اشتراک و دسترسی به محتوا را در فست انگلیش و کیدوتاکس ببینید."
       />
       <div class="flex flex-col">
         {
@@ -251,7 +230,7 @@ const otherServices = SERVICE_PAGES.filter(
         <h2 id="founder-title" class="text-h2 text-text">یک مسئول مستقیم، از تحلیل تا تحویل</h2>
         <p class="text-body text-text-muted">
           نوونو را {FOUNDER.name} اداره می‌کند؛ پروژه‌ها مستقیم پیش می‌روند و مسئولیت فنی و تحویل در یک نقطه مشخص
-          است. تیم بزرگ‌تر یا سابقه‌ای که اینجا ثبت نشده ادعا نمی‌کنیم.
+          است.
         </p>
         <Button href="/about" variant="secondary">دربارهٔ نوونو</Button>
       </div>
@@ -278,13 +257,13 @@ const otherServices = SERVICE_PAGES.filter(
     </div>
   </section>
 
-  <section class="border-t border-line" aria-labelledby="price-title">
+  <section class="border-t border-line bg-surface-soft" aria-labelledby="price-title">
     <div class="mx-auto max-w-[1200px] px-5 py-14 sm:px-8 lg:py-20">
       <SectionHeader
         id="price-title"
         kicker="قیمت‌ها"
-        title="قیمت پایه، پیش از تعریف محدوده"
-        lead="قیمت‌ها به دلار آمریکا هستند و دامنهٔ نهایی پس از بررسی مشخص می‌شود. برای همهٔ بسته‌ها و معادل ریالی به صفحهٔ قیمت‌ها بروید."
+        title="ساخت محصول چقدر هزینه دارد؟"
+        lead="هزینهٔ تحلیل و ساخت چند محصول را مقایسه کنید. همهٔ قیمت‌ها به تومان است."
       />
       <div class="grid gap-8 border-y border-line py-8 lg:grid-cols-3">
         {
@@ -292,7 +271,7 @@ const otherServices = SERVICE_PAGES.filter(
             <article class="flex flex-col gap-3 border-t border-line pt-5 lg:border-t-0 lg:border-s lg:border-line lg:ps-6 lg:pt-0 lg:first:border-s-0 lg:first:ps-0">
               <p class="text-meta font-semibold text-text-action tnum">{pkg.code}</p>
               <h3 class="text-h3 text-text">{pkg.name}</h3>
-              <PriceTag pkg={pkg} display={pricing} />
+              <PriceTag pkg={pkg} />
               <p class="text-body text-text-muted">{pkg.scope}</p>
             </article>
           ))
@@ -301,7 +280,6 @@ const otherServices = SERVICE_PAGES.filter(
       <div class="mt-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div class="flex max-w-3xl flex-col gap-1.5">
           <p class="text-meta text-text-faint">{PRICING_BASE_NOTE}</p>
-          <p class="text-meta text-text-faint">{exchangeRateNote(pricing)}</p>
         </div>
         <Button href="/pricing" variant="secondary">همهٔ قیمت‌ها</Button>
       </div>

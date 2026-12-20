@@ -9,7 +9,7 @@ import Button from "../ui/Button.astro";
 import ArrowLink from "../ui/ArrowLink.astro";
 import WorkCard from "./WorkCard.astro";
 import PriceRow from "./PriceRow.astro";
-import { exchangeRateNote, packageById, type PricingDisplay } from "../../data/pricing";
+import { packageById } from "../../data/pricing";
 import type { ServicePageData } from "../../data/services";
 import { publishedWork } from "../../data/published";
 import { previewFor } from "../../data/work-previews";
@@ -17,10 +17,9 @@ import { toFaDigits } from "../../data/site";
 
 interface Props {
   service: ServicePageData;
-  pricing: PricingDisplay;
 }
 
-const { service, pricing } = Astro.props;
+const { service } = Astro.props;
 const allWork = publishedWork(await getCollection("work"));
 const evidence = service.evidence
   .map((slug) => allWork.find((entry) => entry.id === slug))
@@ -232,9 +231,9 @@ const faqLd =
         lead="قیمت‌ها پایه هستند و دامنهٔ دقیق پس از بررسی مشخص می‌شود. برای دیدن همهٔ بسته‌ها و شرایط پرداخت به صفحهٔ قیمت‌ها بروید."
       />
       <div class="border-b border-line">
-        {packages.map((pkg) => <PriceRow pkg={pkg} display={pricing} showScope />)}
+        {packages.map((pkg) => <PriceRow pkg={pkg} showScope />)}
       </div>
-      <p class="mt-6 max-w-3xl text-meta text-text-faint">{exchangeRateNote(pricing)}</p>
+
       <div class="mt-6">
         <ArrowLink href="/pricing" label="دیدن همهٔ قیمت‌ها و بسته‌های ماهانه" />
       </div>
@@ -285,7 +284,7 @@ const faqLd =
 
   <CTASection
     title={`دربارهٔ پروژهٔ «${service.name}» صحبت کنیم.`}
-    support="فرم کوتاه پروژه را پر کنید. اگر همکاری مناسب باشد، برای گفت‌وگوی کوتاه تماس می‌گیریم."
+    support="در واتساپ یا تلگرام دربارهٔ نیاز کسب‌وکارتان پیام بدهید."
     primaryHref={`/audit?service=${service.service}`}
   />
 </PageLayout>

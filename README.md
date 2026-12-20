@@ -20,16 +20,11 @@ bash scripts/verify.sh   # canonical full gate (workflow checks + build + projec
 
 Environment variables are **names only** in `.env.example` — copy it to `.env` for local development and fill values; real values live in the GitHub Actions repository variables, never in the repository:
 
-| Variable                      | Purpose                                                                      |
-| ----------------------------- | ---------------------------------------------------------------------------- |
-| `PUBLIC_APP_URL`              | Canonical site URL for metadata/SEO                                          |
-| `PUBLIC_WEB3FORMS_ACCESS_KEY` | Web3Forms access key (lead delivery — the sole lead destination)             |
-| `PUBLIC_WEB3FORMS_URL`        | Optional Web3Forms endpoint override (local testing)                         |
-| `PUBLIC_USD_IRR_RATE`         | Optional current IRR per USD (sell side) for toman display; valid for 7 days |
-| `PUBLIC_USD_IRR_RATE_DATE`    | Calendar date of that rate, `YYYY-MM-DD` (Tehran day)                        |
-| `PUBLIC_USD_IRR_RATE_SOURCE`  | Optional human-readable source label for the displayed rate                  |
+| Variable         | Purpose                             |
+| ---------------- | ----------------------------------- |
+| `PUBLIC_APP_URL` | Canonical site URL for metadata/SEO |
 
-> The audit form needs `PUBLIC_WEB3FORMS_ACCESS_KEY` to submit; without it the form validates locally and shows the honest «not available» fallback with direct-contact options. The browser posts the lead straight to Web3Forms — GitHub Pages is static, so there is no server boundary, no Turnstile secret, and no `/api/*` runtime. Abuse protection is the hidden honeypot plus Web3Forms' own spam filtering. There is **no database**: leads are delivered as email and nothing is durably stored by this site.
+Pricing and messaging need no environment variables. Edit src/data/pricing.ts for fixed toman values and src/data/site.ts for contact links.
 
 ## Deployment
 
@@ -40,7 +35,7 @@ The static site deploys to **GitHub Pages** from `main`: `.github/workflows/qual
 3. **Settings → Secrets and variables → Actions → Variables**: `PUBLIC_WEB3FORMS_ACCESS_KEY` (public build value only). `PUBLIC_APP_URL` is pinned to `https://noveno.ir` in the workflow.
 4. **Settings → Pages → Enforce HTTPS** (the custom domain certificate is managed by GitHub).
 
-Everything the site needs runs in the browser: validation, Web3Forms delivery, and the `/insights/*` → `/blog/*` visitor redirect on the built `404.html`. GitHub Pages cannot set response headers or 301s, so there is no CSP/HSTS file in the repo and no `_headers`/`_redirects`. The `public/robots.txt` + build-time `sitemap.xml` cover discovery.
+Everything the site needs runs in the browser: the project brief and the `/insights/*` → `/blog/*` visitor redirect on the built `404.html`. GitHub Pages cannot set response headers or 301s, so there is no CSP/HSTS file in the repo and no `_headers`/`_redirects`. The `public/robots.txt` + build-time `sitemap.xml` cover discovery.
 
 The canonical gate remains `bash scripts/verify.sh`; it runs before every Pages deploy.
 
@@ -48,7 +43,7 @@ The canonical gate remains `bash scripts/verify.sh`; it runs before every Pages 
 
 ## Repository state
 
-The repository is the **Noveno production website project**: Slice 1 (flagship site — Astro app, all public routes), **Slice 2 (acquisition flow + production integration — `/audit`, `/audit/thank-you`, Web3Forms email delivery, SEO/production artifacts)**, the **2026-08-14 founder-directed visual redesign** (image-led editorial system, contact-channel icon set), the **2026-09 product-led pass** (photography retired → product UI/typography/geometry; `/blog` Markdown publishing system with per-page social cards, build-time sitemap, motion system, About philosophy page, audit experience refinement), the **2026-10 brand pass** (hero becomes original signal-field brand artwork; Insights renamed to وبلاگ with `/insights` → `/blog` visitor redirects) and the **2026-10 email-only architecture** (Supabase removed entirely; the browser posts the sanitized lead straight to Web3Forms, which is the sole lead destination and the true success gate), and the **2026-10 static-only migration** (Cloudflare runtime, Turnstile, `_headers`/`_redirects`, and the dead events endpoint removed; everything deploys to GitHub Pages), and the **2026-12 studio pass** (software-studio positioning, seven service pages, client/independent portfolio labels, USD base pricing with optional validated toman display, expanded project inquiry with single-POST delivery) are present in the tree; launch awaits the Web3Forms access key and optional pricing variables in Actions settings (`docs/ops/setup-checklist.md`).
+The public site uses static Astro pages, a fixed toman catalogue and a copyable WhatsApp/Telegram project brief. The legacy thank-you URL offers follow-up instructions.
 
 ## Source of truth
 
@@ -74,8 +69,7 @@ The repository is the **Noveno production website project**: Slice 1 (flagship s
 - **Astro 7 + TypeScript**, statically rendered. Output deploys to **GitHub Pages** with no server runtime. No SSR.
 - **No client UI framework** (no React/Vue/Svelte); interactivity via Astro components and small framework-free TypeScript modules (`src/scripts/`).
 - **One request per page:** `postbuild` (`scripts/inline-critical.mjs`) inlines the stylesheet and module scripts into every built HTML and drops the font preload, so a page renders even when a network stalls subresource requests to the domain (observed on some Iranian ISPs). Page images and the webfonts are served from jsDelivr, pinned to the deployed commit (`GITHUB_SHA`), because those same requests also stall on the custom domain; the JS font loader aborts after 2.5 s so a slow font can never keep the page loading.
-- **No backend/auth/CMS/CRM/client portal.** The audit form validates in the browser and posts the sanitized lead to **Web3Forms**; the journey completes only when Web3Forms confirms acceptance. Abuse protection is the hidden honeypot + Web3Forms spam filtering (a static host has no server-side trust boundary). **No database** — nothing is durably stored by the site.
-- Analytics: the event queue exists but has no ingest endpoint on GitHub Pages (`EVENT_URL` is empty, so nothing leaves the browser). UTM/referrer/landing-page attribution rides in the Web3Forms lead email, not a database.
+- **No backend/auth/CMS/CRM/client portal.** No site form, analytics capture or lead storage.
 - **Persian-first, RTL-first**; light + dark themes (system default, persisted override, no theme flash); Estedad + Vazirmatn self-hosted fonts; token system in `src/styles/global.css`.
 - **Fonts:** the shipped woff2 files under `public/fonts/` are the source of truth (declared via hand-written `@font-face` in `src/styles/global.css`, DESIGN §5.4). The `@fontsource-variable/*` devDependencies exist only as the licensed extraction source for replacing those files — a font change is a deliberate file replacement (rename to bump the immutable cache), not a dependency bump.
 
@@ -93,10 +87,8 @@ src/
 │   └── work/            work items (Markdown, draft-gated) — 7 real + draft-sample fixture
 ├── content.config.ts    collections + honesty contract (work union + blog schema)
 ├── data/
-│   ├── audit.ts         audit barrel; JOURNEY_FIELDS and validator re-exports
-│   ├── audit-journey.ts field definitions, Persian error copy, payload shaping
 │   ├── lead-contract.ts shared service/scope/budget options, limits, validation, safe labels
-│   ├── pricing.ts       public USD package catalogue + optional validated toman display
+│   ├── pricing.ts       fixed public toman package catalogue
 │   ├── services.ts      seven dedicated service-page definitions
 │   ├── service-catalog.ts shared service ids and labels
 │   ├── blog.ts          blog helpers (isPublished, sortByDate, neighbours, relatedEntries) — src/data/blog.ts
@@ -116,8 +108,6 @@ src/
 │   └── rss.xml.ts       RSS feed (draft-gated)
 ├── scripts/
 │   ├── analytics.ts     attribution capture (first-page-wins), event queue, sendBeacon fallback
-│   ├── audit/           index.ts (state machine + submit), draft.ts (draft + attribution clamp), delivery.ts (one explicit Web3Forms POST per click; manual retry reuses submission_id)
-│   ├── audit.ts         barrel re-export (preserves ../scripts/audit import path)
 │   ├── menu.ts          mobile menu (open/close, Escape, focus, fallback)
 │   ├── motion.ts        reveal, hero stages, parallax, reduced-motion guards
 │   ├── theme.ts         theme toggle, persistence, system sync, no-flash
@@ -344,7 +334,7 @@ Structural tests (run inside the gate) also pin the design contract: the flowcha
 
 ## Browser QA (when available)
 
-The runtime's browser capability, when configured (no MCP setup); accessibility snapshots and DOM/console/network evidence first, screenshots under `.artifacts/` as reproducible artifacts. If no browser capability is available, mark appearance/interaction criteria `unproven`. Deterministic browser tests stay separate from interactive exploration. The audit journey's delivery states are covered by `tests/audit-retry.test.mjs` against a scriptable Web3Forms mock.
+The runtime's browser capability, when configured (no MCP setup); accessibility snapshots and DOM/console/network evidence first, screenshots under `.artifacts/` as reproducible artifacts. If no browser capability is available, mark appearance/interaction criteria `unproven`. Deterministic browser tests stay separate from interactive exploration. Test the brief without sending a real message.
 
 ## Contact / facts
 

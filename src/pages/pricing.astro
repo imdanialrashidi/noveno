@@ -6,26 +6,13 @@ import SectionHeader from "../components/layout/SectionHeader.astro";
 import CTASection from "../components/layout/CTASection.astro";
 import PriceRow from "../components/business/PriceRow.astro";
 import FAQItem from "../components/ui/FAQItem.astro";
-import {
-  exchangeRateNote,
-  packagesForGroup,
-  PRICE_GROUPS,
-  PRICING_BASE_NOTE,
-  resolvePricingDisplay,
-} from "../data/pricing";
+import { packagesForGroup, PRICE_GROUPS, PRICING_BASE_NOTE } from "../data/pricing";
 import { CONTACT, CTA_URL, HOME_FAQ } from "../data/site";
-
-const pricing = resolvePricingDisplay({
-  rate: import.meta.env.PUBLIC_USD_IRR_RATE,
-  rateDate: import.meta.env.PUBLIC_USD_IRR_RATE_DATE,
-  source: import.meta.env.PUBLIC_USD_IRR_RATE_SOURCE,
-  now: new Date(),
-});
 ---
 
 <PageLayout
   title="قیمت‌ها و بسته‌های همکاری | نوونو"
-  description="قیمت پایهٔ پروژه‌های نوونو به دلار آمریکا: تحلیل، محصول آموزشی، سامانهٔ صنعتی و B2B، نرم‌افزار اختصاصی، فروشگاه، اتوماسیون و پشتیبانی ماهانه."
+  description="قیمت پایهٔ پروژه‌های نوونو به تومان: تحلیل، محصول آموزشی، سامانهٔ صنعتی و B2B، نرم‌افزار اختصاصی، فروشگاه، اتوماسیون و پشتیبانی ماهانه."
   path="/pricing"
   ogImage="/og.png"
   ogImageAlt="قیمت پایهٔ خدمات و بسته‌های نرم‌افزاری نوونو"
@@ -33,23 +20,22 @@ const pricing = resolvePricingDisplay({
   <PageHero
     id="pricing-hero-title"
     eyebrow="قیمت‌ها"
-    title="قیمت پایه، محدودهٔ روشن"
-    lead="قیمت‌ها به دلار آمریکا نقطهٔ شروع هر مسیر هستند. محدودهٔ دقیق، مرحله‌ها و زمان تحویل پس از بررسی مسئله در پیشنهاد نوشته می‌شود."
+    title="هزینهٔ ساخت و پشتیبانی"
+    lead="برای هر خدمت، هزینهٔ پایه و کارهایی را که در این مبلغ می‌گنجد ببینید. قیمت‌ها به تومان است."
   >
     <div class="mt-8 flex flex-wrap gap-4">
       <Button href={CTA_URL} size="lg">شروع پروژه</Button>
-      <Button href="/services" variant="secondary" size="lg">دیدن راهکارها</Button>
     </div>
+    <nav aria-label="فهرست تعرفه‌ها" class="mt-8 flex flex-wrap gap-x-6 gap-y-1">
+      {
+        PRICE_GROUPS.map((group) => (
+          <a class="text-link inline-flex min-h-11 items-center" href={`#price-group-${group.id}`}>
+            {group.title}
+          </a>
+        ))
+      }
+    </nav>
   </PageHero>
-
-  <section class="border-t border-line" aria-labelledby="pricing-note-title">
-    <div class="mx-auto max-w-[1200px] px-5 py-8 sm:px-8">
-      <div class="flex max-w-4xl flex-col gap-2">
-        <p id="pricing-note-title" class="text-body text-text-muted">{PRICING_BASE_NOTE}</p>
-        <p class="text-meta text-text-faint">{exchangeRateNote(pricing)}</p>
-      </div>
-    </div>
-  </section>
 
   {
     PRICE_GROUPS.map((group) => {
@@ -57,16 +43,11 @@ const pricing = resolvePricingDisplay({
       if (packages.length === 0) return null;
       return (
         <section class="border-t border-line" aria-labelledby={`price-group-${group.id}`}>
-          <div class="mx-auto max-w-[1200px] px-5 py-12 sm:px-8 lg:py-16">
-            <SectionHeader
-              id={`price-group-${group.id}`}
-              kicker="بسته‌ها"
-              title={group.title}
-              lead={group.note}
-            />
+          <div class="mx-auto max-w-[1200px] px-5 py-9 sm:px-8 lg:py-12">
+            <SectionHeader id={`price-group-${group.id}`} title={group.title} lead={group.note} />
             <div class="border-b border-line">
               {packages.map((pkg) => (
-                <PriceRow pkg={pkg} display={pricing} />
+                <PriceRow pkg={pkg} />
               ))}
             </div>
           </div>
@@ -89,9 +70,10 @@ const pricing = resolvePricingDisplay({
       <ul class="flex flex-col border-t border-line lg:col-span-7">
         {
           [
+            PRICING_BASE_NOTE,
             "پیشنهاد رسمی هر پروژه ۷ روز اعتبار دارد و پس از آن نسخهٔ تازه صادر می‌شود.",
             "محدوده، خروجی، آزمون پذیرش، زمان تحویل و شرایط پرداخت در قرارداد نوشته می‌شود.",
-            "مالیات، هزینهٔ دامنه، میزبانی، پیامک، درگاه و سایر سرویس‌های ثالث جدا محاسبه می‌شوند.",
+
             "تغییر خارج از محدودهٔ توافق‌شده پیش از اجرا برآورد و تأیید می‌شود.",
             "قابلیت جدید، مهاجرت یا بازطراحی، سفارش مستقل دارد حتی در دورهٔ پشتیبانی.",
           ].map((item) => (

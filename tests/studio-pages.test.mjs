@@ -88,12 +88,12 @@ test("work-detail inquiry CTAs preselect the matching service", () => {
   );
 });
 
-test("pricing page shows USD bases and leaks no internal economics or stale toman prices", () => {
+test("pricing page shows toman bases and leaks no internal economics or FX", () => {
   const pricing = page("pricing/index.html");
-  assert.ok(pricing.includes("۹۰ دلار"), "landing base price in USD");
-  assert.ok(pricing.includes("۴۲۰ تا ۸۸۰ دلار"), "education platform range in USD");
-  assert.ok(pricing.includes("۱۷ دلار"), "monthly maintenance base in USD");
-  assert.ok(!pricing.includes("۲۴.۹ میلیون تومان"), "old toman offer removed");
+  assert.ok(pricing.includes("از ۲۵٫۹ میلیون تومان"));
+  assert.ok(pricing.includes("۱۱۹ تا ۲۵۹ میلیون تومان"));
+  assert.ok(pricing.includes("از ۴٫۹ میلیون تومان در ماه"));
+  assert.doesNotMatch(pricing, /دلار|ریال|USD/);
   for (const banned of ["حاشیهٔ سود", "کف قیمت", "پورسانت", "هزینهٔ داخلی"]) {
     assert.ok(!pricing.includes(banned), `public pricing leaks internal term: ${banned}`);
   }
@@ -101,24 +101,15 @@ test("pricing page shows USD bases and leaks no internal economics or stale toma
   assert.ok(home.includes("قیمت‌ها"), "homepage pricing teaser");
 });
 
-test("project inquiry exposes the qualification fields and thank-you distinguishes provider acceptance", () => {
+test("project inquiry offers both messengers and a project brief", () => {
   const audit = page("audit/index.html");
-  for (const name of [
-    "requested_service",
-    "industry",
-    "project_scope",
-    "budget_range",
-    "timeline",
-    "details",
-    "phone",
-    "business_name",
-  ]) {
-    assert.ok(audit.includes(`name="${name}"`), `audit form missing field ${name}`);
+  const main = audit.split("<main")[1].split("</main>")[0];
+  for (const item of ["نام", "کسب‌وکار", "خدمت", "محدوده", "بودجه", "زمان", "نیاز", "تماس"]) {
+    assert.ok(main.includes(item), item);
   }
-  const thanks = page("audit/thank-you/index.html");
-  assert.ok(thanks.includes("سرویس دریافت فرم، ثبت درخواست را تأیید کرد"), "provider acceptance wording");
-  assert.ok(thanks.includes("تحویل نهایی ایمیل ممکن است"), "inbox-delivery distinction");
-  assert.ok(!thanks.includes("به‌صورت امن ارسال شد"), "no overclaim of guaranteed delivery");
+  for (const url of ["https://wa.me/989102256986", "https://t.me/noveno_ir"]) {
+    assert.ok(main.includes(`href="${url}"`));
+  }
   assert.ok(/rel="canonical" href="https:\/\/noveno\.ir\/audit"/.test(audit), "audit canonical");
 });
 

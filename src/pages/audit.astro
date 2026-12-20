@@ -1,475 +1,129 @@
 ---
-/**
- * First-contact form (2026-10 focus pass — one screen instead of six
- * steps; docs/DESIGN.md §3.7). The state machine is unchanged
- * (src/scripts/audit.ts) and still drives this markup through
- * `[data-step-section]`, so the delivery semantics are identical:
- *
- * - ONE card, five questions: name, phone, business type,
- *   site-or-instagram, one problem field,
- * - a real submit path: the browser validates the values and posts the
- *   lead straight to Web3Forms (the site is static on GitHub Pages);
- *   only a confirmed Web3Forms delivery completes the journey — no
- *   fabricated success,
- * - error banners (role=alert) for network / delivery / offline /
- *   rate / validation / unconfigured, with retry and an always-reachable
- *   direct-contact fallback,
- * - form card: surface panel, 8px radius, 560px measure, line-strong
- *   field borders, one shadow (light theme) per DESIGN §6.3,
- * - no-JS: submit disabled + noscript contact fallback (the journey
- *   requires JavaScript by design).
- */
-
 import PageLayout from "../layouts/PageLayout.astro";
-import PageHero from "../components/layout/PageHero.astro";
-import ChannelLink from "../components/ui/ChannelLink.astro";
-import FormField from "../components/ui/FormField.astro";
-import Select from "../components/ui/Select.astro";
-import NextStepsRail from "../components/business/NextStepsRail.astro";
-import { JOURNEY_FIELDS, JOURNEY_STEPS } from "../data/audit-journey";
-import { CONTACT } from "../data/site";
+import Icon from "../components/ui/Icon.astro";
+import { CONTACT, toFaDigits } from "../data/site";
+import { SERVICE_OPTIONS } from "../data/service-catalog";
 
-const web3formsKey = import.meta.env.PUBLIC_WEB3FORMS_ACCESS_KEY ?? "";
-const web3formsUrl = import.meta.env.PUBLIC_WEB3FORMS_URL ?? "https://api.web3forms.com/submit";
-const auditConfig = { web3formsKey, web3formsUrl };
-
-const [step] = JOURNEY_STEPS;
-const contactFieldIds = new Set(["name", "phone", "business_name", "email", "website"]);
-const contactFields = JOURNEY_FIELDS.filter((field) => contactFieldIds.has(field.id));
-const projectFields = JOURNEY_FIELDS.filter((field) => !contactFieldIds.has(field.id));
+const channels = [
+  { icon: "whatsapp", label: "واتساپ", href: CONTACT.whatsappHref },
+  { icon: "telegram", label: "تلگرام", href: CONTACT.telegramHref },
+] as const;
+const brief = [
+  "نام و راه تماس",
+  "نام و حوزهٔ کسب‌وکار",
+  "خدمت مورد نظر",
+  "نیاز اصلی و محدودهٔ پروژه",
+  "بودجهٔ تقریبی به تومان",
+  "زمان شروع و مهلت تحویل",
+];
 ---
 
 <PageLayout
   title="شروع پروژه | نوونو"
-  description="فرم کوتاه شروع پروژه: نام، نوع خدمت، محدوده، بودجهٔ تقریبی، زمان شروع و توضیح کوتاه مسئله. گفت‌وگوی اولیه رایگان است."
+  description="مشخصات پروژه، بودجه و زمان‌بندی را در واتساپ یا تلگرام برای نوونو بفرستید."
   path="/audit"
 >
-  <PageHero
-    id="audit-title"
-    title="شروع پروژه"
-    lead="چند مورد کوتاه دربارهٔ کسب‌وکار و پروژه بنویسید تا قبل از تماس تصویر روشنی داشته باشیم. پر کردن فرم حدود دو دقیقه وقت می‌گیرد."
-  />
-
-  <section class="border-t border-line" aria-labelledby="audit-form-title">
-    <div class="mx-auto max-w-[1200px] px-5 py-12 sm:px-8 lg:py-16">
-      <div class="grid gap-10 lg:grid-cols-12 lg:gap-16">
-        <!-- Form card (right on desktop, first interaction surface) -->
-        <div class="lg:col-span-7">
-          <div
-            class="w-full max-w-[620px] rounded-[8px] border border-line bg-surface p-6 shadow-panel sm:p-8"
-            data-audit-config={JSON.stringify(auditConfig)}
-          >
-            <p class="sr-only" id="step-announce" aria-live="polite"></p>
-
-            <!-- Recoverable error / offline banner (DESIGN §11) -->
-            <div id="audit-banner" role="alert" hidden>
-              <div data-banner="network" hidden>
-                <div class="flex items-start gap-3 rounded-[4px] border border-danger/40 bg-surface p-4">
-                  <svg
-                    viewBox="0 0 24 24"
-                    class="mt-0.5 h-5 w-5 flex-none text-danger"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.5"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <circle cx="12" cy="12" r="9"></circle>
-                    <path d="M12 8v5"></path>
-                    <path d="M12 16.5v.01"></path>
-                  </svg>
-                  <div class="flex flex-col gap-3">
-                    <p class="text-body font-medium text-danger">
-                      ارسال نشد؛ اتصال را بررسی کنید و دوباره تلاش کنید.
-                    </p>
-                    <button
-                      type="button"
-                      data-retry
-                      class="inline-flex min-h-11 w-fit items-center justify-center rounded-[4px] border border-line-strong px-5 text-ui font-medium text-text transition-colors duration-150 hover:border-primary hover:text-text-action"
-                    >
-                      تلاش دوباره
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <div data-banner="delivery" hidden>
-                <div class="flex items-start gap-3 rounded-[4px] border border-danger/40 bg-surface p-4">
-                  <svg
-                    viewBox="0 0 24 24"
-                    class="mt-0.5 h-5 w-5 flex-none text-danger"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.5"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <circle cx="12" cy="12" r="9"></circle>
-                    <path d="M12 8v5"></path>
-                    <path d="M12 16.5v.01"></path>
-                  </svg>
-                  <div class="flex flex-col gap-3">
-                    <p class="text-body font-medium text-danger">
-                      دریافت درخواست ناموفق بود؛ پاسخ‌های شما ذخیره شده‌اند. دوباره تلاش کنید یا مستقیم در
-                      تماس باشید.
-                    </p>
-                    <div class="flex flex-wrap gap-x-5 gap-y-1">
-                      <ChannelLink
-                        icon="phone"
-                        label={CONTACT.phone}
-                        value="تماس"
-                        href={CONTACT.phoneHref}
-                        event={{ name: "phone_click", payload: { section: "audit-banner" } }}
-                      />
-                      <ChannelLink
-                        icon="whatsapp"
-                        label="واتساپ"
-                        href={CONTACT.whatsappHref}
-                        external
-                        event={{
-                          name: "messaging_click",
-                          payload: { section: "audit-banner", channel: "whatsapp" },
-                        }}
-                      />
-                      <ChannelLink
-                        icon="telegram"
-                        label="تلگرام"
-                        href={CONTACT.telegramHref}
-                        external
-                        event={{
-                          name: "messaging_click",
-                          payload: { section: "audit-banner", channel: "telegram" },
-                        }}
-                      />
-                    </div>
-                    <button
-                      type="button"
-                      data-retry
-                      class="inline-flex min-h-11 w-fit items-center justify-center rounded-[4px] border border-line-strong px-5 text-ui font-medium text-text transition-colors duration-150 hover:border-primary hover:text-text-action"
-                    >
-                      تلاش دوباره
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <div data-banner="offline" hidden>
-                <div class="flex items-start gap-3 rounded-[4px] border border-danger/40 bg-surface p-4">
-                  <svg
-                    viewBox="0 0 24 24"
-                    class="mt-0.5 h-5 w-5 flex-none text-danger"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.5"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <circle cx="12" cy="12" r="9"></circle>
-                    <path d="M12 8v5"></path>
-                    <path d="M12 16.5v.01"></path>
-                  </svg>
-                  <div class="flex flex-col gap-3">
-                    <p class="text-body font-medium text-danger">
-                      ارسال نشد؛ به اینترنت وصل نیستید. پاسخ‌ها ذخیره شده‌اند و با اتصال دوباره می‌توانید
-                      ادامه دهید.
-                    </p>
-                    <p class="text-caption text-text-muted">یا مستقیم در تماس باشید:</p>
-                    <div class="flex flex-wrap gap-x-5 gap-y-1">
-                      <ChannelLink
-                        icon="phone"
-                        label={CONTACT.phone}
-                        value="تماس"
-                        href={CONTACT.phoneHref}
-                        event={{ name: "phone_click", payload: { section: "audit-banner" } }}
-                      />
-                      <ChannelLink
-                        icon="whatsapp"
-                        label="واتساپ"
-                        href={CONTACT.whatsappHref}
-                        external
-                        event={{
-                          name: "messaging_click",
-                          payload: { section: "audit-banner", channel: "whatsapp" },
-                        }}
-                      />
-                      <ChannelLink
-                        icon="telegram"
-                        label="تلگرام"
-                        href={CONTACT.telegramHref}
-                        external
-                        event={{
-                          name: "messaging_click",
-                          payload: { section: "audit-banner", channel: "telegram" },
-                        }}
-                      />
-                    </div>
-                    <button
-                      type="button"
-                      data-retry
-                      class="inline-flex min-h-11 w-fit items-center justify-center rounded-[4px] border border-line-strong px-5 text-ui font-medium text-text transition-colors duration-150 hover:border-primary hover:text-text-action"
-                    >
-                      تلاش دوباره
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <div data-banner="rate" hidden>
-                <div class="flex items-start gap-3 rounded-[4px] border border-danger/40 bg-surface p-4">
-                  <svg
-                    viewBox="0 0 24 24"
-                    class="mt-0.5 h-5 w-5 flex-none text-danger"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.5"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <circle cx="12" cy="12" r="9"></circle>
-                    <path d="M12 8v5"></path>
-                    <path d="M12 16.5v.01"></path>
-                  </svg>
-                  <p class="text-body font-medium text-danger">
-                    تعداد درخواست‌ها زیاد است؛ چند لحظه بعد دوباره تلاش کنید.
-                  </p>
-                </div>
-              </div>
-
-              <div data-banner="validation" hidden>
-                <div class="flex items-start gap-3 rounded-[4px] border border-danger/40 bg-surface p-4">
-                  <svg
-                    viewBox="0 0 24 24"
-                    class="mt-0.5 h-5 w-5 flex-none text-danger"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.5"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <circle cx="12" cy="12" r="9"></circle>
-                    <path d="M12 8v5"></path>
-                    <path d="M12 16.5v.01"></path>
-                  </svg>
-                  <p class="text-body font-medium text-danger">یک مورد را کامل کنید.</p>
-                </div>
-              </div>
-
-              <div data-banner="unconfigured" hidden>
-                <div class="flex items-start gap-3 rounded-[4px] border border-danger/40 bg-surface p-4">
-                  <svg
-                    viewBox="0 0 24 24"
-                    class="mt-0.5 h-5 w-5 flex-none text-danger"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.5"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <circle cx="12" cy="12" r="9"></circle>
-                    <path d="M12 8v5"></path>
-                    <path d="M12 16.5v.01"></path>
-                  </svg>
-                  <div class="flex flex-col gap-3">
-                    <p class="text-body font-medium text-danger">
-                      ثبت درخواست در این لحظه در دسترس نیست؛ از راه‌های تماس مستقیم استفاده کنید.
-                    </p>
-                    <div class="flex flex-wrap gap-x-5 gap-y-1">
-                      <ChannelLink icon="phone" label={CONTACT.phone} value="تماس" href={CONTACT.phoneHref} />
-                      <ChannelLink icon="whatsapp" label="واتساپ" href={CONTACT.whatsappHref} external />
-                      <ChannelLink icon="telegram" label="تلگرام" href={CONTACT.telegramHref} external />
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <form id="audit-form" class="mt-6" novalidate>
-              <!-- Honeypot: visually-hidden trap for form-scraping bots.
-                   Humans never see or fill it; the audit script echoes its
-                   (normally empty) value with the payload so the server
-                   check sees real bot traffic (security review MAJOR-1). -->
-              <input
-                type="text"
-                name="company_website"
-                tabindex="-1"
-                autocomplete="off"
-                aria-hidden="true"
-                class="absolute h-px w-px overflow-hidden opacity-0"
-                data-honeypot
-              />
-              <div class="flex flex-col gap-8">
-                <section data-step-section={step.id} aria-labelledby={`step-${step.id}-title`}>
-                  <h2 id={`step-${step.id}-title`} tabindex="-1" class="text-h3 text-text">
-                    {step.question}
-                  </h2>
-                  <p class="mt-2 text-body text-text-muted">{step.description}</p>
-
-                  <fieldset class="mt-7 border-0 p-0">
-                    <legend class="mb-4 text-ui font-semibold text-text">اطلاعات تماس و کسب‌وکار</legend>
-                    <div class="flex flex-col gap-5">
-                      {
-                        contactFields.map((field) =>
-                          field.kind === "select" ? (
-                            <Select
-                              id={field.id}
-                              label={field.label}
-                              options={field.options ?? []}
-                              placeholder={field.placeholder}
-                              optional={field.optional}
-                              hint={field.hint}
-                            />
-                          ) : (
-                            <FormField
-                              id={field.id}
-                              label={field.label}
-                              type={field.inputType ?? "text"}
-                              placeholder={field.placeholder}
-                              hint={field.hint}
-                              optional={field.optional}
-                              autocomplete={field.autocomplete}
-                              inputmode={field.inputmode}
-                              maxlength={field.maxlength}
-                              dir={field.dir}
-                            />
-                          ),
-                        )
-                      }
-                    </div>
-                  </fieldset>
-
-                  <fieldset class="mt-8 border-0 p-0">
-                    <legend class="mb-4 text-ui font-semibold text-text">دربارهٔ پروژه</legend>
-                    <div class="flex flex-col gap-5">
-                      {
-                        projectFields.map((field) =>
-                          field.kind === "select" ? (
-                            <Select
-                              id={field.id}
-                              label={field.label}
-                              options={field.options ?? []}
-                              placeholder={field.placeholder}
-                              optional={field.optional}
-                              hint={field.hint}
-                            />
-                          ) : (
-                            <FormField
-                              id={field.id}
-                              label={field.label}
-                              type={field.inputType ?? "text"}
-                              placeholder={field.placeholder}
-                              hint={field.hint}
-                              optional={field.optional}
-                              autocomplete={field.autocomplete}
-                              inputmode={field.inputmode}
-                              maxlength={field.maxlength}
-                              multiline={field.kind === "textarea"}
-                            />
-                          ),
-                        )
-                      }
-                    </div>
-                  </fieldset>
-                </section>
-              </div>
-
-              <div class="mt-8">
-                <button
-                  type="button"
-                  id="audit-next"
-                  disabled
-                  class="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-[4px] bg-primary px-6 font-display text-ui font-medium text-on-primary transition-colors duration-150 hover:bg-primary-hover active:bg-primary-active disabled:cursor-not-allowed disabled:opacity-45"
-                >
-                  ثبت درخواست پروژه
-                </button>
-              </div>
-
-              <p class="mt-6 text-caption text-text-faint">
-                گفت‌وگوی اولیه رایگان است. اطلاعات شما فقط برای بررسی همین درخواست استفاده می‌شود.{" "}
-                <a href="/privacy" class="text-link">سیاست حفظ حریم خصوصی</a>
-              </p>
-            </form>
-
-            <noscript>
-              <div class="mt-6 rounded-[4px] border border-line bg-surface-soft p-4">
-                <p class="text-body text-text-muted">
-                  برای ثبت درخواست پروژه، جاوااسکریپت لازم است. می‌توانید مستقیم تماس بگیرید:
-                </p>
-                <div class="mt-2 flex flex-wrap gap-x-5 gap-y-1">
-                  <ChannelLink icon="phone" label={CONTACT.phone} value="تماس" href={CONTACT.phoneHref} />
-                  <ChannelLink icon="whatsapp" label="واتساپ" href={CONTACT.whatsappHref} external />
-                  <ChannelLink icon="telegram" label="تلگرام" href={CONTACT.telegramHref} external />
-                  <ChannelLink icon="email" label={CONTACT.email} href={CONTACT.emailHref} />
-                </div>
-              </div>
-            </noscript>
-          </div>
+  <section class="hero-field" aria-labelledby="inquiry-title">
+    <div
+      class="mx-auto grid max-w-[1200px] gap-9 px-5 py-10 sm:px-8 lg:grid-cols-2 lg:items-center lg:gap-20 lg:py-20"
+    >
+      <div>
+        <p class="eyebrow">شروع پروژه</p>
+        <h1 id="inquiry-title" class="mt-4 text-h1-page">در واتساپ یا تلگرام پیام دهید</h1>
+        <p class="mt-5 text-lead text-text-muted">
+          برای بررسی پروژه، این مشخصات را در یک پیام برایمان بفرستید. اگر هنوز بودجه یا زمان تحویل مشخص نیست،
+          بنویسید «نیاز به مشورت دارم».
+        </p>
+        <div class="mt-7 flex flex-wrap gap-3">
+          {
+            channels.map(({ icon, label, href }) => (
+              <a
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="messenger btn-press"
+                data-channel={icon}
+              >
+                <Icon name={icon} class="size-6" />
+                {label}
+              </a>
+            ))
+          }
         </div>
-
-        <!-- Quiet sidebar — what happens next + direct contact redundancy -->
-        <aside class="lg:col-span-5" aria-label="راهنمای بررسی">
-          <div class="flex flex-col gap-8">
-            <div>
-              <h2 id="audit-form-title" class="text-h3 text-text">بعد از ثبت چه اتفاقی می‌افتد؟</h2>
-              <p class="mt-3 text-body text-text-muted measure-prose">
-                درخواست شما با همین پاسخ‌ها ثبت می‌شود. اولین گفت‌وگو کوتاه است و فقط برای فهمیدن وضعیت فعلی؛
-                اگر همکاری مناسب نباشد همان‌جا گفته می‌شود.
-              </p>
-            </div>
-            <NextStepsRail />
-
-            <div class="flex flex-col gap-3 border-t border-line pt-6">
-              <p class="text-ui font-medium text-text">ترجیح می‌دهید مستقیم صحبت کنید؟</p>
-              <div class="flex flex-wrap gap-x-5 gap-y-1">
-                <ChannelLink
-                  icon="phone"
-                  label={CONTACT.phone}
-                  value="تماس"
-                  href={CONTACT.phoneHref}
-                  event={{ name: "phone_click", payload: { section: "audit-rail" } }}
-                />
-                <ChannelLink
-                  icon="whatsapp"
-                  label="واتساپ"
-                  href={CONTACT.whatsappHref}
-                  external
-                  event={{ name: "messaging_click", payload: { section: "audit-rail", channel: "whatsapp" } }}
-                />
-                <ChannelLink
-                  icon="telegram"
-                  label="تلگرام"
-                  href={CONTACT.telegramHref}
-                  external
-                  event={{ name: "messaging_click", payload: { section: "audit-rail", channel: "telegram" } }}
-                />
-              </div>
-            </div>
-          </div>
-        </aside>
+        <p class="mt-5 text-meta text-text-muted">
+          گفت‌وگوی اولیه رایگان است. <a class="text-link" href="/contact">راه‌های دیگر تماس</a>
+        </p>
       </div>
+      <article class="brief rounded-2xl border border-line bg-surface p-5 sm:p-8">
+        <h2 class="text-h3">چه مشخصاتی بفرستم؟</h2>
+        <ol class="my-5 border-t border-line">
+          {
+            brief.map((item, i) => (
+              <li class="flex items-baseline gap-4 border-b border-line py-3 text-body">
+                <>
+                  <span aria-hidden="true" class="font-display text-sm text-text-action">
+                    {toFaDigits(String(i + 1).padStart(2, "0"))}
+                  </span>
+                  <span data-line>
+                    {item}:<strong data-service={i === 2 ? "" : undefined} />
+                  </span>
+                </>
+              </li>
+            ))
+          }
+        </ol>
+        <button
+          hidden
+          id="copy-brief"
+          class="min-h-12 cursor-pointer rounded-lg bg-primary-soft px-5 font-semibold text-text"
+          >کپی متن پیام</button
+        >
+        <p role="status" id="copy-status" class="mt-2 text-meta text-text-muted">
+          متن را در پیام‌رسان تکمیل و ارسال کنید.
+        </p>
+      </article>
     </div>
   </section>
-
-  <script>
-    import { initAudit, type AuditConfig } from "../scripts/audit";
-
-    const card = document.querySelector<HTMLElement>("[data-audit-config]");
-    let config: AuditConfig = {
-      web3formsKey: "",
-      web3formsUrl: "https://api.web3forms.com/submit",
-    };
-    if (card) {
-      try {
-        config = JSON.parse(card.getAttribute("data-audit-config") ?? "{}") as AuditConfig;
-      } catch {
-        /* fall back to the empty config — the journey still validates locally */
-      }
+  <script define:vars={{ services: SERVICE_OPTIONS }}>
+    const serviceId = new URLSearchParams(location.search).get("service");
+    const selected = services.find((item) => item.id === serviceId);
+    if (selected) document.querySelector("[data-service]").textContent = " " + selected.label;
+    const button = document.getElementById("copy-brief");
+    if (navigator.clipboard?.writeText) {
+      button.hidden = false;
+      button.addEventListener("click", async () => {
+        const lines = Array.from(document.querySelectorAll("[data-line]"), (line) => line.textContent);
+        const status = document.getElementById("copy-status");
+        try {
+          await navigator.clipboard.writeText(["سلام، برای شروع پروژه پیام می‌دهم.", ...lines].join("\n"));
+          status.textContent = "کپی شد. متن را در پیام‌رسان بچسبانید و تکمیل کنید.";
+        } catch {
+          status.textContent = "کپی خودکار ممکن نشد. متن بالا را انتخاب و کپی کنید.";
+        }
+      });
     }
-    initAudit(config);
   </script>
 </PageLayout>
+<style>
+  .brief {
+    box-shadow: 0 20px 60px color-mix(in srgb, var(--text-action) 9%, transparent);
+  }
+  .messenger {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    min-height: 3.5rem;
+    border-radius: 0.75rem;
+    color: white;
+    font-weight: 700;
+    background: #08734e;
+  }
+  [data-channel="telegram"] {
+    background: #12689a;
+  }
+  .messenger:hover {
+    filter: brightness(0.9);
+  }
+</style>
